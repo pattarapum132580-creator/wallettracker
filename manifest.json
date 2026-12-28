@@ -11,34 +11,5 @@
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
-  ],
-  "shortcuts": [
-    {
-      "name": "เพิ่มรายการ",
-      "short_name": "เพิ่มรายการ",
-      "description": "เปิดฟอร์มบันทึกรายรับ–รายจ่ายทันที",
-      "url": "./index.html?action=add",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "สแกนสลิป / QR",
-      "short_name": "สแกนสลิป",
-      "description": "เปิดกล้อง/เลือกไฟล์สลิปเพื่ออ่านยอดเงินทันที",
-      "url": "./index.html?action=scan",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    }
-  ],
-  "share_target": {
-    "action": "./index.html?action=share",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url",
-      "files": [
-        { "name": "slip", "accept": ["image/jpeg", "image/png", "image/webp", "image/*"] }
-      ]
-    }
-  }
+  ]
 }

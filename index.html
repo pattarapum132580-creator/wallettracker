@@ -7,18 +7,11 @@
 
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0d1b14">
-<link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Google Fonts is loaded non-blocking; the app falls back to system fonts if it is slow or offline. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"></noscript>
-<!-- jsQR is bundled locally (Apache-2.0, see LICENSE-jsQR.txt) and cached by sw.js so QR scanning works offline. -->
-<script defer src="./jsQR.min.js"></script>
-<!-- qrcode-generator (MIT, Kazuhiko Arase) creates PromptPay QR codes locally without any external service. -->
-<script defer src="./qrcode.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <style>
   :root {
     --bg: #0d1b14; --bg-deep: #070e0a; --panel: #162c22; --panel-light: #1e3d2f;
@@ -341,7 +334,7 @@
   .type-btn.active-income{ background: var(--income); border-color: var(--income); color: #000; box-shadow: 0 4px 10px rgba(88,214,141,0.3); }
 
   label{ display:block; font-size:13px; color: var(--text-dim); margin: 16px 0 8px; font-weight:500; }
-  input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], select, textarea{ width:100%; padding:14px; background: var(--bg-deep); border: 1px solid var(--border-dim); border-radius: 12px; color: var(--text); font-family: var(--font-body); font-size:16px; transition: 0.2s; }
+  input[type=text], input[type=password], input[type=number], input[type=date], select, textarea{ width:100%; padding:14px; background: var(--bg-deep); border: 1px solid var(--border-dim); border-radius: 12px; color: var(--text); font-family: var(--font-body); font-size:16px; transition: 0.2s; }
   input:focus, textarea:focus{ border-color: var(--gold); box-shadow: 0 0 0 3px rgba(244, 208, 63, 0.2); outline: none; }
   
   .cat-grid{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
@@ -598,7 +591,7 @@
       padding:20px 16px 24px;
     }
     .sheet-title{ font-size:11px; }
-    input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], select, textarea{
+    input[type=text], input[type=password], input[type=number], input[type=date], select, textarea{
       padding:13px;
       font-size:16px;
     }
@@ -718,9 +711,8 @@
       <div><dt>ส่งออกบนอุปกรณ์นี้ล่าสุด</dt><dd id="backupLast">ยังไม่มีประวัติการส่งออก</dd></div>
       <div><dt>ข้อมูลที่พร้อมสำรองตอนนี้</dt><dd id="backupCounts" aria-live="polite">กำลังโหลด…</dd></div>
     </dl>
-    <p>ไฟล์ JSON รวมรายการ สลิป และข้อมูลในถังขยะที่ยังไม่หมดอายุ หรือเลือก ZIP เพื่อแยกไฟล์สลิปเป็นรูปภาพ</p>
+    <p>ไฟล์ JSON รวมรายการ สลิป และข้อมูลในถังขยะที่ยังไม่หมดอายุ</p>
     <button class="btn btn-primary" id="exportBtn" type="button">ดาวน์โหลดไฟล์สำรอง JSON</button>
-    <button class="btn btn-secondary" id="exportZipBtn" type="button" style="width:100%; margin-top:10px;">ดาวน์โหลด ZIP (แยกไฟล์สลิป)</button>
   </div>
 </div>
 <div class="overlay wallet-data" id="trashOverlay" role="dialog" aria-modal="true" aria-labelledby="trashTitle" style="display:none; z-index:65;">
@@ -842,12 +834,6 @@
     <div id="weeklyTrendChart" style="display:flex; align-items:flex-end; gap:4px; height:80px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-dim);"></div>
   </div>
 
-  <!-- 💳 กระเป๋าเงิน / บัญชี -->
-  <div class="card pixel-box" id="accountsCard">
-    <div class="card-label"><span>💳 กระเป๋าเงิน / บัญชี</span><span id="accountsTotal" style="color:var(--gold);"></span></div>
-    <div id="accountsSummary"></div>
-  </div>
-
   <div class="card pixel-box" id="todayCard">
     <div class="card-label"><span>รายจ่ายวันนี้</span></div>
     <div class="today-amount" id="todayExpense">฿0.00</div>
@@ -915,9 +901,6 @@
     <span>สรุปรายเดือน</span>
     <span class="backup-links">
       <button class="data-link" id="cloudBtnOpen" type="button" style="color:#5dade2; font-weight:bold;">☁️ คลาวด์ซิงค์</button>
-      <button class="data-link" id="reportBtn" type="button">📈 รายงาน</button>
-      <button class="data-link" id="promptPayBtn" type="button">💸 PromptPay QR</button>
-      <button class="data-link" id="settingsBtn" type="button">⚙️ ตั้งค่า</button>
       <span id="wrappedBtn" style="color:var(--gold); font-weight:bold;">🎉 สรุปรายปี</span>
       <span id="exportCsvBtn" title="เปิดใน Excel">📊 Excel</span>
       <button class="data-link" id="backupStatusBtn" type="button">📥 สำรองข้อมูล</button>
@@ -926,9 +909,8 @@
       <span id="wipeDataBtn" style="color:var(--expense);">🗑️ ล้างแอป</span>
     </span>
   </div>
-  <div id="cloudIndicator" class="readonly-hint" aria-live="polite">☁️ ยังไม่ได้ตั้งค่าคลาวด์</div>
   <div class="readonly-hint">👁️ แตะที่รายการเพื่อแก้ไข หรือกด ✕ เพื่อลบ</div>
-  <input type="file" id="importFile" accept="application/json,application/zip,.json,.zip" style="display:none;">
+  <input type="file" id="importFile" accept="application/json" style="display:none;">
   <div id="monthList"></div>
 </div>
 
@@ -992,21 +974,8 @@
   <div class="sheet" style="height: 90vh;">
     <button class="close-x" id="closeSearch" aria-label="ปิด">✕</button>
     <div class="sheet-title">▸ ค้นหาประวัติ</div>
-    <input type="text" id="searchInput" placeholder="พิมพ์ชื่อ, หมวดหมู่, แท็ก หรือวันที่..." autocomplete="off">
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
-      <div><label for="searchFrom" style="margin-top:4px;">ตั้งแต่วันที่</label><input type="date" id="searchFrom"></div>
-      <div><label for="searchTo" style="margin-top:4px;">ถึงวันที่</label><input type="date" id="searchTo"></div>
-      <div><label for="searchMin" style="margin-top:4px;">ยอดขั้นต่ำ (บาท)</label><input type="number" id="searchMin" step="0.01" inputmode="decimal" placeholder="0"></div>
-      <div><label for="searchMax" style="margin-top:4px;">ยอดสูงสุด (บาท)</label><input type="number" id="searchMax" step="0.01" inputmode="decimal" placeholder="ไม่จำกัด"></div>
-    </div>
-    <label for="searchType" style="margin-top:10px;">ประเภทรายการ</label>
-    <select id="searchType">
-      <option value="">ทั้งหมด</option>
-      <option value="expense">รายจ่าย</option>
-      <option value="income">รายรับ</option>
-    </select>
-    <div id="searchSummary" class="readonly-hint" style="padding:8px 2px 0;"></div>
-    <ul class="tx-list" id="searchList" style="flex:1; overflow-y:auto; margin-top:8px;"></ul>
+    <input type="text" id="searchInput" placeholder="พิมพ์ชื่อ, หมวดหมู่ หรือวันที่..." autocomplete="off">
+    <ul class="tx-list" id="searchList" style="flex:1; overflow-y:auto; margin-top:16px;"></ul>
   </div>
 </div>
 
@@ -1021,21 +990,13 @@
     <button class="btn-scan" id="scanBtn">📷 สแกนสลิป / QR Code ยอดเงินอัตโนมัติ</button>
     <input type="file" id="slipInput" accept="image/*" style="display:none;">
     <div class="ocr-status" id="ocrStatus" style="display:none;"></div>
-    <button class="btn btn-secondary" id="ocrRawToggle" type="button" style="display:none; width:100%; margin-top:8px; padding:8px; font-size:11px;">👁 แสดงข้อความดิบ</button>
     <div class="ocr-raw" id="ocrRaw" style="display:none;"></div>
     <div class="slip-preview-wrap" id="slipPreviewWrap" style="display:none;">
       <img class="slip-preview-img" id="slipPreviewImg" alt="รูปสลิปที่แนบ">
       <button class="remove-slip-btn" id="removeSlipBtn" type="button">ลบสลิปที่แนบ</button>
     </div>
-    <label for="amountInput" id="amountLabel">จำนวนเงิน (บาท)</label>
+    <label for="amountInput">จำนวนเงิน (บาท)</label>
     <input type="number" id="amountInput" step="0.01" inputmode="decimal" placeholder="0.00">
-    <div id="fxWrap" style="display:none;">
-      <label for="fxRateInput" id="fxRateLabel">อัตราแลกเปลี่ยน (1 หน่วย = ? บาท)</label>
-      <input type="number" id="fxRateInput" step="0.0001" inputmode="decimal" placeholder="เช่น 36.50">
-      <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">กรอกจำนวนเงินตามสกุลของบัญชี แล้วคูณอัตราแลกเปลี่ยนเป็นสกุลหลักของแอป</div>
-    </div>
-    <label for="accountInput" style="margin-top:12px;">บัญชี / กระเป๋าเงิน</label>
-    <select id="accountInput"></select>
     
     <label style="display:flex; justify-content:space-between; align-items:center;">
        <span>หมวดหมู่</span>
@@ -1055,8 +1016,6 @@
     <input type="date" id="dateInput">
     <label for="noteInput">โน้ต (ไม่บังคับ)</label>
     <input type="text" id="noteInput" placeholder="เช่น ข้าวเที่ยง, ค่ารถ">
-    <label for="tagsInput">แท็ก (ไม่บังคับ, คั่นด้วยจุลภาค)</label>
-    <input type="text" id="tagsInput" placeholder="เช่น ทำงาน, เที่ยว, ครอบครัว" autocomplete="off">
     <div class="btn-row">
       <button class="btn btn-secondary" id="cancelBtn">ยกเลิก</button>
       <button class="btn btn-primary" id="saveBtn">บันทึก</button>
@@ -1079,11 +1038,6 @@
     <label for="recurAmount">จำนวนเงิน (บาท)</label>
     <input type="number" id="recurAmount" step="0.01" inputmode="decimal" placeholder="0.00">
     
-    <label for="recurRepeat">ความถี่</label>
-    <select id="recurRepeat">
-      <option value="weekly">ทุกสัปดาห์ (ตามวันที่เลือกด้านล่าง)</option>
-      <option value="biweekly">รายปักษ์ (เว้นสัปดาห์)</option>
-    </select>
     <label>เลือกวันที่คิดเงิน (จันทร์ - อาทิตย์)</label>
     <div class="days-grid" id="recurDaysGrid">
       <div class="day-chip active" data-day="1">จ.</div>
@@ -1161,99 +1115,12 @@
     <input type="number" id="reminderDaysBefore" min="0" max="15" value="0">
     <label for="reminderNote">ข้อความที่จะเตือน</label>
     <input type="text" id="reminderNote" placeholder="เช่น โอนเงินออม!">
-    <label style="display:flex; align-items:center; gap:8px; margin-top:16px;">
-      <input type="checkbox" id="reminderDailyEnabled"> เปิดเตือนบันทึกเงินรายวัน
-    </label>
-    <label for="reminderDailyTime">เวลาเตือนรายวัน (HH:MM)</label>
-    <input type="time" id="reminderDailyTime" value="20:00">
     <div id="reminderNotifStatus" style="font-size:11px; margin:8px 0;"></div>
     <button class="btn btn-secondary" id="reminderNotifPermBtn" type="button" style="width:100%; margin-bottom:8px;">🔔 ขอสิทธิ์แจ้งเตือน</button>
     <div class="btn-row" style="margin-top:16px;">
       <button class="btn btn-secondary" id="cancelReminderBtn">ยกเลิก</button>
       <button class="btn btn-primary" id="saveReminderBtn" style="flex:1.5;">บันทึก</button>
     </div>
-  </div>
-</div>
-
-<!-- ⚙️ Settings Overlay -->
-<div class="overlay wallet-data" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" style="display:none; z-index:65;">
-  <div class="sheet">
-    <button class="close-x" type="button" id="closeSettings" aria-label="ปิดตั้งค่า">✕</button>
-    <h2 class="sheet-title" id="settingsTitle">ตั้งค่า</h2>
-
-    <div class="card-label" style="margin-top:0;">💱 สกุลเงินหลักที่แสดงผล</div>
-    <label for="currencySelect">สกุลเงิน</label>
-    <select id="currencySelect">
-      <option value="THB">THB — บาทไทย (฿)</option>
-      <option value="USD">USD — ดอลลาร์สหรัฐ ($)</option>
-      <option value="EUR">EUR — ยูโร (€)</option>
-      <option value="GBP">GBP — ปอนด์ (£)</option>
-      <option value="JPY">JPY — เยน (¥)</option>
-      <option value="CNY">CNY — หยวน (¥)</option>
-      <option value="SGD">SGD — ดอลลาร์สิงคโปร์ (S$)</option>
-      <option value="LAK">LAK — กีบ (₭)</option>
-      <option value="MMK">MMK — จ๊าด (K)</option>
-    </select>
-    <div style="font-size:11px; color:var(--text-dim); margin-top:6px;">เปลี่ยนเฉพาะสัญลักษณ์ที่ใช้แสดงผล ยอดเงินเดิมไม่ถูกแปลงอัตโนมัติ</div>
-    <button class="btn btn-primary" id="saveCurrencyBtn" type="button" style="width:100%; margin-top:10px;">บันทึกสกุลเงินหลัก</button>
-
-    <hr style="border:none; border-top:1px dashed var(--border-dim); margin:20px 0;">
-    <div class="card-label">💳 บัญชี / กระเป๋าเงิน</div>
-    <ul id="settingsAccountsList" class="tx-list" style="max-height:220px; overflow-y:auto; margin-bottom:8px;"></ul>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-      <div><label for="accNameInput" style="margin-top:4px;">ชื่อบัญชีใหม่</label><input type="text" id="accNameInput" placeholder="เช่น บัญชีธนาคาร"></div>
-      <div><label for="accTypeInput" style="margin-top:4px;">ประเภท</label><select id="accTypeInput">
-        <option value="cash">เงินสด</option>
-        <option value="bank">บัญชีธนาคาร</option>
-        <option value="card">บัตรเครดิต/เดบิต</option>
-        <option value="ewallet">วอลเล็ต</option>
-      </select></div>
-      <div><label for="accCurrencyInput" style="margin-top:4px;">สกุลเงินบัญชี</label><select id="accCurrencyInput">
-        <option value="THB">THB</option><option value="USD">USD</option><option value="EUR">EUR</option>
-        <option value="GBP">GBP</option><option value="JPY">JPY</option><option value="CNY">CNY</option>
-        <option value="SGD">SGD</option><option value="LAK">LAK</option><option value="MMK">MMK</option>
-      </select></div>
-      <div><label for="accBalanceInput" style="margin-top:4px;">ยอดเริ่มต้น (สกุลหลัก)</label><input type="number" id="accBalanceInput" step="0.01" inputmode="decimal" placeholder="0"></div>
-    </div>
-    <button class="btn btn-primary" id="addAccountBtn" type="button" style="width:100%; margin-top:10px;">+ เพิ่มบัญชี</button>
-
-    <hr style="border:none; border-top:1px dashed var(--border-dim); margin:20px 0;">
-    <div class="card-label">🔎 OCR.space (อ่านข้อความบนสลิป)</div>
-    <div style="font-size:11px; color:var(--text-dim); line-height:1.6; margin-bottom:8px;">
-      การสแกน QR ทำงานในเครื่องและไม่ส่งรูปออกไปภายนอก. OCR ต้องใช้ API Key ของคุณเอง และเมื่อเปิดยินยอม รูปสลิปจะถูกอัปโหลดไปยัง OCR.space (บุคคลที่สาม) — อย่าเปิดหากไม่สะดวกส่งข้อมูลสลิปออกนอกเครื่อง
-    </div>
-    <label for="ocrKeyInput">OCR.space API Key</label>
-    <input type="password" id="ocrKeyInput" placeholder="ใส่คีย์ของคุณเอง" autocomplete="off">
-    <label style="display:flex; align-items:center; gap:8px; margin-top:10px;">
-      <input type="checkbox" id="ocrConsent"> ยินยอมให้ส่งรูปสลิปไปประมวลผลที่ OCR.space
-    </label>
-    <button class="btn btn-primary" id="saveOcrBtn" type="button" style="width:100%; margin-top:10px;">บันทึกการตั้งค่า OCR</button>
-  </div>
-</div>
-
-<!-- 📈 Monthly Report Overlay -->
-<div class="overlay wallet-data" id="reportOverlay" role="dialog" aria-modal="true" aria-labelledby="reportTitle" style="display:none; z-index:65;">
-  <div class="sheet">
-    <button class="close-x" type="button" id="closeReport" aria-label="ปิดรายงาน">✕</button>
-    <h2 class="sheet-title" id="reportTitle">📈 รายงานการเงิน</h2>
-    <div id="reportContent"></div>
-  </div>
-</div>
-
-<!-- 💸 PromptPay QR Overlay -->
-<div class="overlay wallet-data" id="promptPayOverlay" role="dialog" aria-modal="true" aria-labelledby="promptPayTitle" style="display:none; z-index:65;">
-  <div class="sheet">
-    <button class="close-x" type="button" id="closePromptPay" aria-label="ปิด PromptPay">✕</button>
-    <h2 class="sheet-title" id="promptPayTitle">💸 PromptPay QR</h2>
-    <p style="font-size:12px; color:var(--text-dim); line-height:1.6;">สร้าง QR รับเงินแบบ PromptPay ในเครื่องทั้งหมด ไม่มีข้อมูลถูกส่งออกอินเทอร์เน็ต</p>
-    <label for="promptPayIdInput">เบอร์โทรศัพท์ (10 หลัก) / เลขบัตรประชาชน (13 หลัก) / e-Wallet (15 หลัก)</label>
-    <input type="text" id="promptPayIdInput" inputmode="numeric" placeholder="เช่น 0812345678" autocomplete="off">
-    <label for="promptPayAmountInput">จำนวนเงิน (บาท) — เว้นว่างได้หากให้ผู้โอนกรอกเอง</label>
-    <input type="number" id="promptPayAmountInput" step="0.01" inputmode="decimal" placeholder="ไม่ระบุ">
-    <button class="btn btn-primary" id="generatePromptPayBtn" type="button" style="width:100%; margin-top:12px;">สร้าง QR PromptPay</button>
-    <div id="promptPayStatus" class="ocr-status"></div>
-    <div id="promptPayQrBox" style="text-align:center; margin-top:14px; background:#fff; border-radius:12px; padding:12px; display:none;"></div>
-    <div id="promptPayPayload" style="display:none; font-size:10px; color:var(--text-dim); word-break:break-all; background:var(--bg-deep); padding:8px; border-radius:8px; margin-top:10px;"></div>
   </div>
 </div>
 
@@ -1423,16 +1290,6 @@ const WISHLIST_KEY = 'wallet-wishlist-v1';
 const PLANNER_NOTE_KEY = 'wallet-planner-note-v1';
 const PIN_KEY = 'wallet-pin';
 const BIO_KEY = 'wallet-bio-id';
-const BIO_CRED_KEY = 'wallet-bio-cred';
-const OCR_KEY_STORAGE = 'wallet-ocr-key';
-const OCR_CONSENT_STORAGE = 'wallet-ocr-consent';
-const BUDGET_ALERT_KEY = 'wallet-budget-alert-v1';
-const FX_RATE_KEY_PREFIX = 'wallet-fx-rate-';
-const ACCOUNT_TYPES = { cash: 'เงินสด', bank: 'บัญชีธนาคาร', card: 'บัตรเครดิต/เดบิต', ewallet: 'วอลเล็ต' };
-const CURRENCY_SYMBOLS = { THB: '฿', USD: '$', EUR: '€', GBP: '£', JPY: '¥', CNY: '¥', SGD: 'S$', LAK: '₭', MMK: 'K' };
-let activeCurrency = 'THB';
-let lastOcrCombined = '';
-let ocrRawRevealed = false;
 
 const MONTH_NAMES = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
@@ -1466,12 +1323,6 @@ function readLocal(key){
 function readLocalJson(key){
   try { return JSON.parse(readLocal(key)); } catch { return null; }
 }
-function timeoutSignal(ms){
-  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms);
-  const controller = new AbortController();
-  setTimeout(() => controller.abort(), ms);
-  return controller.signal;
-}
 function walletMoney(value){
   if (typeof value !== 'number' && typeof value !== 'string') return null;
   const text = String(value).trim();
@@ -1486,8 +1337,6 @@ function walletDate(value){
 }
 function normalizeWallet(snapshot = {}){
   const result = { ...snapshot };
-  const currency = typeof snapshot.currency === 'string' && CURRENCY_SYMBOLS[snapshot.currency] ? snapshot.currency : 'THB';
-  result.currency = currency;
   for (const field of COLLECTIONS) {
     const rows = Array.isArray(snapshot[field]) ? snapshot[field] : [];
     result[field] = rows.filter(row => row && (typeof row.id === 'string' || typeof row.id === 'number') && String(row.id)).map(row => {
@@ -1504,25 +1353,9 @@ function normalizeWallet(snapshot = {}){
         if (field === 'transactions') {
           item.date = walletDate(item.date) ? item.date : (Number.isFinite(item.createdAt) && Number.isFinite(+new Date(item.createdAt)) ? new Date(item.createdAt).toISOString().slice(0,10) : todayStr());
           delete item.xpGained;
-          if (item.accountId !== undefined) {
-            if ((typeof item.accountId === 'string' || typeof item.accountId === 'number') && String(item.accountId)) item.accountId = String(item.accountId);
-            else delete item.accountId;
-          }
-          if (item.tags !== undefined) {
-            const tags = Array.isArray(item.tags) ? [...new Set(item.tags.filter(tag => typeof tag === 'string').map(tag => tag.trim()).filter(Boolean))].slice(0,20) : [];
-            if (tags.length) item.tags = tags; else delete item.tags;
-          }
-          if (item.fx !== undefined) {
-            const fx = item.fx;
-            if (fx && typeof fx === 'object' && typeof fx.currency === 'string' && CURRENCY_SYMBOLS[fx.currency] && Number.isFinite(Number(fx.original)) && Number.isFinite(Number(fx.rate)) && Number(fx.rate) > 0) {
-              item.fx = { currency: fx.currency, original: Number(fx.original), rate: Number(fx.rate) };
-            } else delete item.fx;
-          }
         } else {
           item.days = Array.isArray(item.days) ? [...new Set(item.days.filter(day => Number.isInteger(day) && day >= 0 && day <= 6))] : [...ALL_DAYS];
           if (!item.days.length) item.days = [...ALL_DAYS];
-          if (item.repeat !== undefined && !['weekly','biweekly'].includes(item.repeat)) delete item.repeat;
-          if (item.anchorDate !== undefined && !walletDate(item.anchorDate)) delete item.anchorDate;
         }
       }
       return item;
@@ -1540,52 +1373,23 @@ function normalizeWallet(snapshot = {}){
   for (const key of ['deleted','restored']) {
     result[key] = Object.fromEntries(COLLECTIONS.map(field => [field, Array.isArray(snapshot[key]?.[field]) ? [...new Set(snapshot[key][field].map(String))] : []]));
   }
-  result.trashDeleted = [...new Set((Array.isArray(snapshot.trashDeleted) ? snapshot.trashDeleted : [])
-    .filter(id => typeof id === 'string' || typeof id === 'number').map(String).filter(Boolean))];
   const activeIds = new Set(result.transactions.map(row => row.id));
   const trashEntries = new Map();
   for (const entry of Array.isArray(snapshot.trash) ? snapshot.trash : []) {
     if (!entry?.row?.id || !Number.isFinite(+new Date(entry.deletedAt + TRASH_RETENTION))) continue;
     const id = String(entry.row.id);
-    if (!activeIds.has(id) && !result.trashDeleted.includes(id) && !trashEntries.has(id)) trashEntries.set(id,entry);
+    if (!activeIds.has(id) && !trashEntries.has(id)) trashEntries.set(id,entry);
   }
   result.trash = trashEntries.size
     ? normalizeWallet({transactions:[...trashEntries.values()].map(entry => entry.row)}).transactions
       .map(row => ({row, deletedAt:trashEntries.get(row.id).deletedAt}))
     : [];
-  const seenAccounts = new Set();
-  const accountList = (Array.isArray(snapshot.accounts) ? snapshot.accounts : []).map(account => {
-    if (!account || !(typeof account.id === 'string' || typeof account.id === 'number') || !String(account.id).trim()) return null;
-    const id = String(account.id);
-    if (seenAccounts.has(id)) return null;
-    seenAccounts.add(id);
-    const initial = Number(String(account.initialBalance ?? 0).replace(/,/g,''));
-    return {
-      id,
-      name: String(account.name ?? 'บัญชี').trim().slice(0,60) || 'บัญชี',
-      type: Object.hasOwn(ACCOUNT_TYPES, account.type) ? account.type : 'cash',
-      currency: CURRENCY_SYMBOLS[account.currency] ? account.currency : currency,
-      initialBalance: Number.isFinite(initial) ? initial : 0
-    };
-  }).filter(Boolean);
-  result.accounts = accountList.length ? accountList : [{ id: 'default', name: 'เงินสด', type: 'cash', currency, initialBalance: 0 }];
-  result.defaultAccountId = result.accounts.some(account => account.id === snapshot.defaultAccountId)
-    ? String(snapshot.defaultAccountId) : result.accounts[0].id;
   return result;
-}
-function hasCustomWalletSettings(s){
-  if (!s || typeof s !== 'object') return false;
-  if (typeof s.currency === 'string' && s.currency !== 'THB') return true;
-  return Array.isArray(s.accounts) && s.accounts.some(account => account && (
-    account.id !== 'default' || account.type !== 'cash' || account.name !== 'เงินสด' ||
-    Number(account.initialBalance || 0) !== 0 || (account.currency && account.currency !== 'THB')
-  ));
 }
 function snapshotHasUserData(s){
   if (!s || typeof s !== 'object') return false;
   return COLLECTIONS.some(field => Array.isArray(s[field]) && s[field].length > 0) ||
     Boolean(s.plannerNote || walletMoney(s.monthlyBudget) || walletMoney(s.customDailyBudget)) ||
-    hasCustomWalletSettings(s) || (Array.isArray(s.trash) && s.trash.length > 0) ||
     (s.customCats && JSON.stringify(normalizeWallet(s).customCats) !== JSON.stringify(DEFAULT_CATS));
 }
 function openStateDB(){
@@ -1595,7 +1399,7 @@ function openStateDB(){
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STATE_DB_STORE)) db.createObjectStore(STATE_DB_STORE);
-      if (!db.objectStoreNames.contains(WALLET_SLIP_STORE)) db.createObjectStore(WALLET_SLIP_STORE);
+      db.createObjectStore(WALLET_SLIP_STORE);
     };
     req.onsuccess = () => {
       const db = req.result;
@@ -1649,7 +1453,6 @@ async function idbCommitWallet(expected, snapshot, receipts = {}){
 function applyWallet(snapshot, updateNote = false){
   wallet = snapshot;
   ({ transactions, recurring, wishlist, monthlyBudget, customDailyBudget, customCats } = wallet);
-  activeCurrency = CURRENCY_SYMBOLS[wallet.currency] ? wallet.currency : 'THB';
   if (updateNote || document.activeElement !== $('plannerNote')) $('plannerNote').value = wallet.plannerNote;
 }
 function stampWallet(snapshot){
@@ -1752,12 +1555,10 @@ function removeWalletRow(snapshot, field, id){
 function recordWalletRestore(snapshot,field,id){
   snapshot.deleted[field] = snapshot.deleted[field].filter(deletedId => deletedId !== id);
   if (!snapshot.restored[field].includes(id)) snapshot.restored[field].push(id);
-  if (field === 'transactions') snapshot.trashDeleted = (snapshot.trashDeleted || []).filter(x => x !== id);
 }
 function moveTransactionToTrash(snapshot,id){
   const row = snapshot.transactions.find(tx => tx.id === id);
   if (!row || !removeWalletRow(snapshot,'transactions',id)) return false;
-  snapshot.trashDeleted = (snapshot.trashDeleted || []).filter(x => x !== id);
   snapshot.trash.push({row,deletedAt:Date.now()});
   return true;
 }
@@ -1770,9 +1571,8 @@ function removeExpiredTrash(){
     const expired = next.trash.filter(entry => isTrashExpired(entry));
     if (!expired.length) return false;
     next.trash = next.trash.filter(entry => !expired.includes(entry));
-    next.trashDeleted = [...new Set([...(next.trashDeleted || []), ...expired.map(entry => entry.row.id)])];
     receipts.remove.push(...expired.map(entry => entry.row.id));
-  });
+  }, {skipCloud:true});
 }
 async function requestPersistentStorage(){
   try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch {}
@@ -1800,10 +1600,6 @@ function validatedBackup(value, allowPlaceholder = false){
       !entry || !Number.isFinite(entry.deletedAt) || !Number.isFinite(+new Date(entry.deletedAt + TRASH_RETENTION)) ||
       !entry.row?.id || !['string','number'].includes(typeof entry.row.id)))) {
     throw new Error('invalid trash');
-  }
-  if (source.trashDeleted !== undefined && (!Array.isArray(source.trashDeleted) || source.trashDeleted.some(id =>
-      !['string','number'].includes(typeof id) || !String(id)))) {
-    throw new Error('invalid trash tombstones');
   }
   return normalizeWallet(source);
 }
@@ -1838,23 +1634,16 @@ function mergeWallet(target, source, fromCloud){
     if (fromCloud && target[field] && source[field] && target[field] !== source[field]) conflict = true;
     else if (!target[field]) target[field] = source[field];
   }
-  const activeIds = new Set(target.transactions.map(row => row.id));
-  const tombstones = new Set([...(target.trashDeleted || []), ...(source.trashDeleted || [])]);
-  if (fromCloud && (source.trashDeleted || []).some(id => activeIds.has(id))) conflict = true;
-  target.trash = (target.trash || []).filter(entry => !activeIds.has(entry.row.id) && !tombstones.has(entry.row.id));
-  target.trashDeleted = [...tombstones];
-  const trashed = new Map(target.trash.map(entry => [entry.row.id, entry]));
-  for (const entry of source.trash || []) {
-    const id = entry.row.id;
-    if (activeIds.has(id)) { if (fromCloud) conflict = true; continue; }
-    if (tombstones.has(id) || isTrashExpired(entry)) continue;
-    const existing = trashed.get(id);
-    if (existing) {
-      if (fromCloud && (!walletRowsEqual(existing.row, entry.row) || existing.deletedAt !== entry.deletedAt)) conflict = true;
-      continue;
+  if (!fromCloud) {
+    const active = new Set(target.transactions.map(row => row.id));
+    target.trash = target.trash.filter(entry => !active.has(entry.row.id));
+    const trashed = new Set(target.trash.map(entry => entry.row.id));
+    for (const entry of source.trash) {
+      const id = entry.row.id;
+      if (active.has(id) || trashed.has(id) || isTrashExpired(entry)) continue;
+      target.trash.push(entry);
+      trashed.add(id);
     }
-    target.trash.push(entry);
-    trashed.set(id, entry);
   }
   if (source.hasCategoryData) {
     for (const type of ['expense','income']) {
@@ -1862,27 +1651,6 @@ function mergeWallet(target, source, fromCloud){
     }
     target.customCats.emojiMap = { ...source.customCats.emojiMap, ...target.customCats.emojiMap };
   }
-  // Newer wallet fields are optional in older backups/cloud records; only merge
-  // them when the source actually carries them so old clients remain compatible.
-  if (source.hasAccountsData) {
-    if (!Array.isArray(target.accounts)) target.accounts = [];
-    const seenAccounts = new Map(target.accounts.map(account => [account.id, account]));
-    for (const account of source.accounts || []) {
-      const existing = seenAccounts.get(account.id);
-      if (existing) {
-        if (fromCloud && stableStringify(existing) !== stableStringify(account)) conflict = true;
-        continue;
-      }
-      const copy = { ...account };
-      target.accounts.push(copy);
-      seenAccounts.set(copy.id, copy);
-    }
-    if (source.defaultAccountId && target.accounts.some(account => account.id === source.defaultAccountId)) {
-      if (fromCloud && target.defaultAccountId !== source.defaultAccountId) conflict = true;
-      else if (!fromCloud && !target.defaultAccountId) target.defaultAccountId = source.defaultAccountId;
-    }
-  }
-  if (source.hasCurrencyData && source.currency !== target.currency && fromCloud) conflict = true;
   return conflict;
 }
 
@@ -1892,40 +1660,9 @@ let cloudSyncPending = false;
 let cloudSyncReady = false;
 let cloudConflictBlocked = false;
 let cloudGeneration = 0;
-let cloudNeedsSync = false;
-let cloudErrorToastShown = false;
 const CLOUD_REV_KEY_PREFIX = 'cloud_revision:';
 const CLOUD_WRITE_ID_KEY_PREFIX = 'cloud_write_id:';
 const CLOUD_LEGACY_CHECK_KEY_PREFIX = 'cloud_legacy_check:';
-
-function stableStringify(value){
-  if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
-  if (value && typeof value === 'object') {
-    return '{' + Object.keys(value).filter(key => value[key] !== undefined).sort()
-      .map(key => JSON.stringify(key) + ':' + stableStringify(value[key])).join(',') + '}';
-  }
-  return JSON.stringify(value);
-}
-function customCatsEqual(a,b){
-  if (!a || !b) return false;
-  const sameList = (x,y) => [...(x||[])].sort().join('\u0001') === [...(y||[])].sort().join('\u0001');
-  return sameList(a.expense,b.expense) && sameList(a.income,b.income) &&
-    stableStringify(a.emojiMap || {}) === stableStringify(b.emojiMap || {});
-}
-function comparableField(field, value){
-  if (COLLECTIONS.includes(field)) return stableStringify([...(value||[])].slice().sort((a,b) => a.id.localeCompare(b.id)));
-  if (field === 'trash') return stableStringify([...(value||[])].slice().sort((a,b) => a.row.id.localeCompare(b.row.id)));
-  if (field === 'accounts') return stableStringify([...(value||[])].slice().sort((a,b) => a.id.localeCompare(b.id)));
-  if (field === 'customCats') {
-    return stableStringify({expense:[...(value?.expense||[])].sort(), income:[...(value?.income||[])].sort(), emojiMap:value?.emojiMap || {}});
-  }
-  if (Array.isArray(value)) return stableStringify([...value].sort());
-  return stableStringify(value);
-}
-function sameCloudRecord(a,b){
-  return sameCloudVersion([cloudRevision(a),cloudWriteId(a)], b) &&
-    (cloudRevision(a) > 0 || stableStringify(a) === stableStringify(b));
-}
 
 function getKnownCloudState(bin){
   const version = readLocal(CLOUD_REV_KEY_PREFIX + bin);
@@ -1952,13 +1689,8 @@ function cloudSettings(){
 }
 function setCloudStatus(message, isError = false){
   const el = $('cloudStatus');
-  if (el) { el.textContent = message; el.style.color = isError ? 'var(--expense)' : 'var(--gold)'; }
-  const indicator = $('cloudIndicator');
-  if (indicator) {
-    const {key,bin} = cloudSettings();
-    indicator.textContent = message || (key && bin ? '☁️ คลาวด์พร้อมซิงก์' : '☁️ ยังไม่ได้ตั้งค่าคลาวด์');
-    indicator.style.color = isError ? 'var(--expense)' : 'var(--text-dim)';
-  }
+  el.textContent = message;
+  el.style.color = isError ? 'var(--expense)' : 'var(--gold)';
 }
 function markCloudConflict(message){
   if (!cloudConflictBlocked) showToast(message);
@@ -1969,7 +1701,7 @@ function sameCloudVersion(known, record){
   return known && known[0] === cloudRevision(record) && known[1] === cloudWriteId(record);
 }
 async function fetchLatestCloudRecord(key, bin){
-  const response = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(bin)}/latest`, {headers:{'X-Master-Key':key}, cache:'no-store', signal:timeoutSignal(15000)});
+  const response = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(bin)}/latest`, {headers:{'X-Master-Key':key}, cache:'no-store', signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw new Error('cloud read failed');
   const {record} = await response.json();
   if (!record || typeof record !== 'object' || Array.isArray(record) ||
@@ -1981,8 +1713,6 @@ async function fetchLatestCloudRecord(key, bin){
 async function mergeCloudRecord(record,reviewConflicts = false){
   const incoming = validatedBackup(record, true);
   incoming.hasCategoryData = !!record.customCats;
-  incoming.hasAccountsData = Array.isArray(record.accounts) && record.accounts.length > 0;
-  incoming.hasCurrencyData = typeof record.currency === 'string';
   if (!snapshotHasUserData(record) && !COLLECTIONS.some(field => incoming.deleted[field].length)) return {saved:true, conflict:false};
   let conflict = false;
   const saved = await changeWallet(next => {
@@ -2020,21 +1750,13 @@ async function safeInitialCloudCheck(){
     cloudSyncReady = true;
     autoCloudSync();
   } catch {
-    if (generation === cloudGeneration) {
-      setCloudStatus('ตรวจคลาวด์ไม่สำเร็จ ตรวจ Bin ID และการเชื่อมต่อ ข้อมูลในเครื่องยังอยู่',true);
-      if (!cloudErrorToastShown) { cloudErrorToastShown = true; showToast('ตรวจคลาวด์ไม่สำเร็จ ข้อมูลในเครื่องยังอยู่'); }
-    }
+    if (generation === cloudGeneration) setCloudStatus('ตรวจคลาวด์ไม่สำเร็จ ตรวจ Bin ID และการเชื่อมต่อ ข้อมูลในเครื่องยังอยู่',true);
   }
 }
 function autoCloudSync(){
   if (!cloudSyncReady || cloudConflictBlocked || intentionalWipe || $('compareOverlay').style.display === 'flex') return;
   const {key,bin} = cloudSettings();
   if (!key || !bin) return;
-  if (navigator.onLine === false) {
-    cloudNeedsSync = true;
-    setCloudStatus('📴 ออฟไลน์: จะซิงก์เมื่อกลับมาออนไลน์');
-    return;
-  }
   clearTimeout(cloudSyncTimer);
   cloudSyncTimer = setTimeout(runCloudSync,1200);
 }
@@ -2061,10 +1783,8 @@ async function runCloudSync(){
     const local = await idbGetState();
     if (!local?.walletWriteId || local.walletWriteId !== wallet.walletWriteId) return;
     if (generation !== cloudGeneration || intentionalWipe || $('compareOverlay').style.display === 'flex') return;
-    const localIdsByField = Object.fromEntries(COLLECTIONS.map(field => [field, new Set(local[field].map(item => item.id))]));
-    const localNormalized = normalizeWallet(local);
     for (const field of COLLECTIONS) {
-      const localIds = localIdsByField[field];
+      const localIds = new Set(local[field].map(item => item.id));
       const deleted = new Set(local.deleted[field]);
       const restored = new Set(local.restored?.[field]);
       if (normalizedRemote[field].some(item => !localIds.has(item.id) && !deleted.has(item.id)) ||
@@ -2073,57 +1793,21 @@ async function runCloudSync(){
         return;
       }
     }
-    if (normalizedRemote.trash.some(entry => localIdsByField.transactions.has(entry.row.id)) ||
-        normalizedRemote.trashDeleted.some(id => localIdsByField.transactions.has(id))) {
-      markCloudConflict('พบรายการถังขยะต่างกัน ระบบหยุดเขียนคลาวด์เพื่อเก็บข้อมูลทั้งสองฝั่ง');
-      return;
-    }
-    if (Array.isArray(remote.accounts)) {
-      const localAccounts = new Map(localNormalized.accounts.map(account => [account.id, account]));
-      if (normalizedRemote.accounts.some(account => {
-        const mine = localAccounts.get(account.id);
-        return !mine || stableStringify(mine) !== stableStringify(account);
-      })) {
-        markCloudConflict('พบบัญชีเงินต่างกัน ระบบหยุดเขียนคลาวด์เพื่อเก็บข้อมูลทั้งสองฝั่ง');
-        return;
-      }
-    }
-    if ((typeof remote.currency === 'string' && remote.currency !== localNormalized.currency) ||
-        (Object.hasOwn(remote,'defaultAccountId') && remote.defaultAccountId !== localNormalized.defaultAccountId)) {
-      markCloudConflict('พบการตั้งค่าบัญชี/สกุลเงินต่างกัน กรุณาดึงข้อมูลมารวมก่อนซิงก์');
-      return;
-    }
-    const activeTransactionIds = localIdsByField.transactions;
-    const mergedTombstones = new Set([...(local.trashDeleted || []), ...normalizedRemote.trashDeleted]);
-    const mergedTrashMap = new Map();
-    for (const entry of [...local.trash, ...normalizedRemote.trash]) {
-      const id = entry.row.id;
-      if (activeTransactionIds.has(id) || mergedTombstones.has(id) || mergedTrashMap.has(id) || isTrashExpired(entry)) continue;
-      mergedTrashMap.set(id, entry);
-    }
-    const mergedTrash = [...mergedTrashMap.values()].sort((a,b) => a.row.id.localeCompare(b.row.id));
-    const mergedTrashDeleted = [...mergedTombstones].filter(id => !activeTransactionIds.has(id)).sort();
     const payload = {
       transactions:local.transactions, recurring:local.recurring, wishlist:local.wishlist,
       monthlyBudget:local.monthlyBudget, customDailyBudget:local.customDailyBudget,
       customCats:local.customCats, plannerNote:local.plannerNote,
-      currency:localNormalized.currency, accounts:localNormalized.accounts, defaultAccountId:localNormalized.defaultAccountId,
-      trash:mergedTrash, trashDeleted:mergedTrashDeleted,
       deleted:Object.fromEntries(COLLECTIONS.map(field => {
-        const active = localIdsByField[field];
+        const active = new Set(local[field].map(row => row.id));
         return [field,[...new Set([...local.deleted[field],...normalizedRemote.deleted[field]])].filter(id => !active.has(id))];
       })),
       savedAt:Date.now(), version:4, revision:cloudRevision(remote)+1, writeId:crypto.randomUUID()
     };
-    const relevant = ['transactions','recurring','wishlist','monthlyBudget','customDailyBudget','customCats','plannerNote','deleted','trash','trashDeleted','currency','accounts','defaultAccountId'];
-    if (relevant.every(field => comparableField(field, payload[field]) === comparableField(field, normalizedRemote[field]))) {
-      cloudNeedsSync = false;
-      if (!cloudConflictBlocked) setCloudStatus(`ซิงก์แล้ว • revision ${cloudRevision(remote)} ☁️`);
-      return;
-    }
+    const relevant = ['transactions','recurring','wishlist','monthlyBudget','customDailyBudget','customCats','plannerNote','deleted'];
+    if (relevant.every(field => JSON.stringify(payload[field]) === JSON.stringify(normalizedRemote[field]))) return;
     const response = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(bin)}`, {
       method:'PUT', headers:{'Content-Type':'application/json','X-Master-Key':key,'X-Bin-Versioning':'true'},
-      body:JSON.stringify(payload), signal:timeoutSignal(15000)
+      body:JSON.stringify(payload), signal:AbortSignal.timeout(15000)
     });
     if (!response.ok) throw new Error('cloud write failed');
     const verified = await fetchLatestCloudRecord(key,bin);
@@ -2133,22 +1817,15 @@ async function runCloudSync(){
       return;
     }
     await setKnownCloudState(bin,verified);
-    cloudNeedsSync = false;
-    cloudErrorToastShown = false;
     setCloudStatus(`ซิงก์แล้ว • revision ${payload.revision} ☁️`);
   } catch {
-    if (generation === cloudGeneration) {
-      cloudNeedsSync = true;
-      setCloudStatus('ซิงก์ไม่สำเร็จ ข้อมูลในเครื่องยังอยู่ (จะลองใหม่เมื่อออนไลน์)');
-      if (!cloudErrorToastShown) { cloudErrorToastShown = true; showToast('ซิงก์คลาวด์ไม่สำเร็จ ข้อมูลในเครื่องยังอยู่'); }
-    }
+    if (generation === cloudGeneration) setCloudStatus('ซิงก์ไม่สำเร็จ ข้อมูลในเครื่องยังอยู่',true);
   } finally {
     cloudSyncInFlight = false;
     if (cloudSyncPending) { cloudSyncPending = false; autoCloudSync(); }
   }
 }
 window.addEventListener('online', () => {
-  cloudErrorToastShown = false;
   if (wallet && !intentionalWipe && !cloudConflictBlocked) safeInitialCloudCheck();
 });
 $('cloudBtnOpen').addEventListener('click', () => {
@@ -2206,9 +1883,8 @@ $('cloudPullBtn').addEventListener('click', () => {
 });
 
 const CLOUD_LABELS = {
-  transactions:'รายรับ–รายจ่าย', recurring:'รายการประจำ', wishlist:'เป้าหมาย', trash:'ถังขยะ',
-  monthlyBudget:'งบรายเดือน', customDailyBudget:'งบรายวัน', plannerNote:'โน้ต', customCats:'หมวดหมู่',
-  accounts:'บัญชี/กระเป๋าเงิน', defaultAccountId:'บัญชีเริ่มต้น', currency:'สกุลเงินหลัก'
+  transactions:'รายรับ–รายจ่าย', recurring:'รายการประจำ', wishlist:'เป้าหมาย',
+  monthlyBudget:'งบรายเดือน', customDailyBudget:'งบรายวัน', plannerNote:'โน้ต', customCats:'หมวดหมู่'
 };
 let cloudReview;
 let reviewRequest = 0;
@@ -2229,37 +1905,14 @@ function cloudDifferences(local, remote, raw){
       }
     }
   }
-  for (const field of ['monthlyBudget','customDailyBudget','plannerNote','customCats','defaultAccountId','currency']) {
-    const different = field === 'customCats'
-      ? !customCatsEqual(local[field], remote[field])
-      : stableStringify(local[field]) !== stableStringify(remote[field]);
-    if (Object.hasOwn(raw,field) && different) {
+  for (const field of ['monthlyBudget','customDailyBudget','plannerNote','customCats']) {
+    if (Object.hasOwn(raw,field) && JSON.stringify(local[field]) !== JSON.stringify(remote[field])) {
       changes.push({field,left:local[field],right:remote[field]});
     }
-  }
-  if (Object.hasOwn(raw,'accounts') && raw.accounts !== undefined &&
-      comparableField('accounts', local.accounts) !== comparableField('accounts', remote.accounts)) {
-    changes.push({field:'accounts',left:local.accounts,right:remote.accounts});
-  }
-  const localTrash = new Map((local.trash || []).map(entry => [entry.row.id, entry]));
-  const remoteTrash = new Map((remote.trash || []).map(entry => [entry.row.id, entry]));
-  for (const id of new Set([...localTrash.keys(), ...remoteTrash.keys()])) {
-    const left = localTrash.get(id) || null, right = remoteTrash.get(id) || null;
-    if (left && right && walletRowsEqual(left.row,right.row) && left.deletedAt === right.deletedAt) continue;
-    changes.push({field:'trash',id,left,right});
   }
   return changes;
 }
 function describeCloudValue(field,value){
-  if (field === 'trash') {
-    if (!value) return 'ลบถาวรแล้ว (ไม่อยู่ในถังขยะ)';
-    const row = value.row || {};
-    return [
-      (row.type === 'income' ? 'รายรับ ' : 'รายจ่าย ') + fmtMoney(row.amount),
-      row.date, row.category ? getCatDisplay(row.category) : '', row.note,
-      'ในถังขยะเมื่อ ' + walletDateTime.format(value.deletedAt)
-    ].filter(Boolean).join('\n');
-  }
   if (COLLECTIONS.includes(field)) {
     if (!value) return 'ลบรายการแล้ว';
     if (field === 'wishlist') {
@@ -2273,13 +1926,6 @@ function describeCloudValue(field,value){
       value.category, tag, value.note
     ].filter(Boolean).join('\n');
   }
-  if (field === 'accounts') {
-    const accounts = Array.isArray(value) ? value : [];
-    if (!accounts.length) return 'บัญชีเริ่มต้น';
-    return accounts.map(account => `${account.name} (${ACCOUNT_TYPES[account.type] || 'เงินสด'}) · ${account.currency} · เริ่มต้น ${fmtMoney(account.initialBalance)}`).join('\n');
-  }
-  if (field === 'defaultAccountId') return accountName(value) || String(value || '-');
-  if (field === 'currency') return String(value || 'THB');
   if (field === 'customCats') {
     const names = type => value[type].map(name => Object.hasOwn(value.emojiMap,name) ? value.emojiMap[name] : name).join(', ');
     return 'รายจ่าย ' + names('expense') + '\nรายรับ ' + names('income');
@@ -2335,8 +1981,6 @@ async function openCloudReview(key,bin){
     const raw = await fetchLatestCloudRecord(key,bin);
     const cloud = validatedBackup(raw,true);
     cloud.hasCategoryData = !!raw.customCats;
-    cloud.hasAccountsData = Array.isArray(raw.accounts) && raw.accounts.length > 0;
-    cloud.hasCurrencyData = typeof raw.currency === 'string';
     const local = await idbGetState();
     if (request !== reviewRequest) return;
     if (!local?.walletWriteId || intentionalWipe) throw new Error('no local wallet');
@@ -2351,27 +1995,6 @@ function applyCloudChoice(next,change,side){
   const {field,id,left,right} = change;
   if (!id) {
     next[field] = change[side];
-    return;
-  }
-  if (field === 'trash') {
-    const entry = side === 'left' ? left : right;
-    const activeIndex = next.transactions.findIndex(tx => tx.id === id);
-    if (entry) {
-      if (activeIndex >= 0) {
-        next.transactions.splice(activeIndex,1);
-        if (!next.deleted.transactions.includes(id)) next.deleted.transactions.push(id);
-        next.restored.transactions = next.restored.transactions.filter(restoredId => restoredId !== id);
-      }
-      next.trash = next.trash.filter(item => item.row.id !== id);
-      next.trash.push({row: {...entry.row}, deletedAt: entry.deletedAt});
-      next.trashDeleted = (next.trashDeleted || []).filter(x => x !== id);
-    } else if (activeIndex >= 0) {
-      next.trash = next.trash.filter(item => item.row.id !== id);
-      next.trashDeleted = (next.trashDeleted || []).filter(x => x !== id);
-    } else {
-      next.trash = next.trash.filter(item => item.row.id !== id);
-      next.trashDeleted = [...new Set([...(next.trashDeleted || []), id])];
-    }
     return;
   }
   if (side === 'left') {
@@ -2423,7 +2046,7 @@ $('compareForm').addEventListener('submit', async event => {
   try {
     const remote = await fetchLatestCloudRecord(review.key,review.bin);
     if (request !== reviewRequest || generation !== cloudGeneration) return;
-    if (wallet.walletWriteId !== review.writeId || !sameCloudRecord(review.raw, remote)) {
+    if (wallet.walletWriteId !== review.writeId || JSON.stringify(remote) !== JSON.stringify(review.raw)) {
       await openCloudReview(review.key,review.bin);
       $('compareStatus').textContent = 'ข้อมูลเปลี่ยนระหว่างเลือก กรุณาตรวจฉบับล่าสุดอีกครั้ง';
       return;
@@ -2432,7 +2055,6 @@ $('compareForm').addEventListener('submit', async event => {
       if (request !== reviewRequest || wallet.walletWriteId !== review.writeId) return false;
       mergeWallet(next,review.cloud,true);
       review.changes.forEach((change,index) => applyCloudChoice(next,change,choices[index]));
-      Object.assign(next,normalizeWallet(next));
     }, {skipCloud:true,updateNote:true});
     if (!saved) {
       if (request === reviewRequest) await openCloudReview(review.key,review.bin);
@@ -2460,40 +2082,12 @@ $('compareForm').addEventListener('submit', async event => {
 function parseMoneyInput(value){ return walletMoney(value) ?? 0; }
 
 let pinMode = 'login'; let enteredPin = ''; let tempSetupPin = '';
-const PIN_ITERATIONS = 120000;
-function bytesToB64(bytes){ const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes); let s = ''; for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]); return btoa(s); }
-function b64ToBytes(text){ return Uint8Array.from(atob(text), c => c.charCodeAt(0)); }
-function b64urlEncode(buffer){ const arr = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer); return bytesToB64(arr).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-function b64urlDecode(text){ const padded = text.replace(/-/g,'+').replace(/_/g,'/') + '='.repeat((4 - text.length % 4) % 4); return b64ToBytes(padded); }
-function timingSafeEqualText(a,b){ if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i); return diff === 0; }
-async function hashPin(pin, salt){
-  if (!globalThis.crypto?.subtle) return pin;
-  const saltBytes = salt || crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt:saltBytes, iterations:PIN_ITERATIONS, hash:'SHA-256'}, key, 256);
-  return `pbkdf2$${PIN_ITERATIONS}$${bytesToB64(saltBytes)}$${bytesToB64(bits)}`;
-}
-function isHashedPin(stored){ return typeof stored === 'string' && stored.startsWith('pbkdf2$'); }
-async function verifyPin(pin, stored){
-  if (!stored) return false;
-  if (!isHashedPin(stored)) return timingSafeEqualText(pin, stored); // legacy plaintext PIN, upgraded on next successful login
-  if (!globalThis.crypto?.subtle) return false;
-  const parts = stored.split('$');
-  const iterations = Number(parts[1]);
-  if (parts.length !== 4 || !Number.isSafeInteger(iterations) || iterations < 1000) return false;
-  try {
-    const salt = b64ToBytes(parts[2]);
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations, hash:'SHA-256'}, key, 256);
-    return timingSafeEqualText(bytesToB64(bits), parts[3]);
-  } catch { return false; }
-}
 function triggerErrorVibrate() { vibe([200, 100, 200]); $('pinDots').classList.add('shake'); setTimeout(() => $('pinDots').classList.remove('shake'), 400); }
 function updatePinDots() { const dots = document.querySelectorAll('.pin-dot'); dots.forEach((dot, index) => { dot.classList.toggle('filled', index < enteredPin.length); }); }
 function resetPinEntry() { enteredPin = ''; updatePinDots(); }
 function showPinScreen(mode) {
   pinMode = mode; resetPinEntry(); $('pinScreen').style.display = 'flex'; $('pinCancelBtn').style.display = (mode !== 'login') ? 'block' : 'none';
-  const hasBio = !!(readLocal(BIO_CRED_KEY) || readLocal(BIO_KEY)); $('bioBtn').style.visibility = (mode === 'login' && hasBio) ? 'visible' : 'hidden';
+  const hasBio = !!readLocal(BIO_KEY); $('bioBtn').style.visibility = (mode === 'login' && hasBio) ? 'visible' : 'hidden';
   if(mode === 'login') { $('pinTitleText').textContent = 'ใส่รหัส PIN 6 หลัก'; if(hasBio) setTimeout(loginBiometrics, 400); }
   if(mode === 'setup') $('pinTitleText').textContent = 'ตั้งรหัส PIN 6 หลัก';
   if(mode === 'remove') $('pinTitleText').textContent = 'ใส่รหัส PIN เดิม 6 หลักเพื่อยกเลิก';
@@ -2503,166 +2097,41 @@ $('lockBtn').addEventListener('click', () => { if (readLocal(PIN_KEY)) showPinSc
 document.querySelectorAll('.num-btn').forEach(btn => { if(btn.id === 'pinDel' || btn.id === 'bioBtn') return; btn.addEventListener('click', () => { vibe(); if(enteredPin.length < 6) { enteredPin += btn.textContent; updatePinDots(); if(enteredPin.length === 6) setTimeout(handlePinComplete, 150); } }); });
 $('pinDel').addEventListener('click', () => { vibe(); if(enteredPin.length > 0) { enteredPin = enteredPin.slice(0, -1); updatePinDots(); } });
 
-async function handlePinComplete() {
+function handlePinComplete() {
   if (enteredPin.length !== 6 || $('pinScreen').style.display === 'none') return;
   const savedPin = readLocal(PIN_KEY);
-  const entered = enteredPin;
   if (pinMode === 'login') {
-    if (await verifyPin(entered, savedPin)) {
-      if (!isHashedPin(savedPin)) { try { localStorage.setItem(PIN_KEY, await hashPin(entered)); } catch {} }
-      // Old credential-id-only fingerprint bindings cannot be verified; ask the user to re-link once.
-      if (readLocal(BIO_KEY) && !readLocal(BIO_CRED_KEY)) localStorage.removeItem(BIO_KEY);
-      $('pinScreen').style.display = 'none'; startAppData();
-    } else { triggerErrorVibrate(); setTimeout(resetPinEntry, 400); }
+    if (enteredPin === savedPin) { $('pinScreen').style.display = 'none'; startAppData(); } else { triggerErrorVibrate(); setTimeout(resetPinEntry, 400); }
   } else if (pinMode === 'setup') {
-    tempSetupPin = entered; pinMode = 'confirm'; $('pinTitleText').textContent = 'ยืนยันรหัส PIN อีกครั้ง'; resetPinEntry();
+    tempSetupPin = enteredPin; pinMode = 'confirm'; $('pinTitleText').textContent = 'ยืนยันรหัส PIN อีกครั้ง'; resetPinEntry();
   } else if (pinMode === 'confirm') {
-    if (entered === tempSetupPin) {
-      localStorage.setItem(PIN_KEY, await hashPin(entered));
+    if (enteredPin === tempSetupPin) {
+      localStorage.setItem(PIN_KEY, enteredPin);
       if (window.PublicKeyCredential) { customConfirm('ตั้งรหัสเรียบร้อย!\nต้องการเปิดใช้การ "สแกนลายนิ้วมือ/ใบหน้า" สำหรับครั้งต่อไปด้วยไหม?', (yes) => { if(yes) { registerBiometrics().then(success => { $('pinScreen').style.display = 'none'; showToast(success ? '✓ เปิดสแกนนิ้วเรียบร้อย' : '✓ ตั้งรหัส PIN สำเร็จ'); }); } else { $('pinScreen').style.display = 'none'; showToast('✓ ตั้งรหัสผ่านเรียบร้อยแล้ว'); } }); return; }
       $('pinScreen').style.display = 'none'; showToast('✓ ตั้งรหัสผ่านเรียบร้อยแล้ว');
     } else { triggerErrorVibrate(); setTimeout(() => showPinScreen('setup'), 400); }
   } else if (pinMode === 'remove') {
-    if (await verifyPin(entered, savedPin)) { localStorage.removeItem(PIN_KEY); localStorage.removeItem(BIO_KEY); localStorage.removeItem(BIO_CRED_KEY); $('pinScreen').style.display = 'none'; showToast('✓ ยกเลิกรหัสผ่านเรียบร้อยแล้ว'); } else { triggerErrorVibrate(); setTimeout(resetPinEntry, 410); }
+    if (enteredPin === savedPin) { localStorage.removeItem(PIN_KEY); localStorage.removeItem(BIO_KEY); $('pinScreen').style.display = 'none'; showToast('✓ ยกเลิกรหัสผ่านเรียบร้อยแล้ว'); } else { triggerErrorVibrate(); setTimeout(resetPinEntry, 400); }
   }
 }
 
-function derEcdsaToRaw(der){
-  const bytes = der instanceof Uint8Array ? der : new Uint8Array(der);
-  if (bytes[0] !== 0x30) throw new Error('bad signature');
-  let offset = 2;
-  if (bytes[1] & 0x80) offset += bytes[1] & 0x7f;
-  const readInt = () => {
-    if (bytes[offset++] !== 0x02) throw new Error('bad signature');
-    let len = bytes[offset++];
-    if (len & 0x80) { const count = len & 0x7f; len = 0; for (let i = 0; i < count; i++) len = (len << 8) | bytes[offset++]; }
-    let start = offset;
-    offset += len;
-    while (offset - start > 32 && bytes[start] === 0) start++;
-    const out = new Uint8Array(32);
-    const chunk = bytes.subarray(start, offset);
-    const trimmed = chunk.length > 32 ? chunk.subarray(chunk.length - 32) : chunk;
-    out.set(trimmed, 32 - trimmed.length);
-    return out;
-  };
-  const r = readInt(), s = readInt();
-  const raw = new Uint8Array(64);
-  raw.set(r, 0); raw.set(s, 32);
-  return raw;
-}
-function decodeCbor(bytes){
-  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  const decoder = new TextDecoder();
-  let offset = 0;
-  const readLength = info => {
-    if (info < 24) return info;
-    if (info === 24) return view[offset++];
-    if (info === 25) { const n = (view[offset] << 8) | view[offset + 1]; offset += 2; return n; }
-    if (info === 26) { const n = ((view[offset] << 24) | (view[offset+1] << 16) | (view[offset+2] << 8) | view[offset+3]) >>> 0; offset += 4; return n; }
-    throw new Error('unsupported CBOR length');
-  };
-  const read = () => {
-    const first = view[offset++];
-    const major = first >> 5, info = first & 31;
-    if (major === 0) return readLength(info);
-    if (major === 1) return -1 - readLength(info);
-    if (major === 2) { const len = readLength(info); const out = view.slice(offset, offset + len); offset += len; return out; }
-    if (major === 3) { const len = readLength(info); const out = decoder.decode(view.slice(offset, offset + len)); offset += len; return out; }
-    if (major === 4) { const len = readLength(info); const arr = []; for (let i = 0; i < len; i++) arr.push(read()); return arr; }
-    if (major === 5) { const len = readLength(info); const map = {}; for (let i = 0; i < len; i++) { const key = read(); map[String(key)] = read(); } return map; }
-    if (major === 7) return info === 20 ? false : info === 21 ? true : null;
-    throw new Error('unsupported CBOR value');
-  };
-  return read();
-}
-async function credentialPublicKeyInfo(credential){
-  const response = credential.response;
-  let alg = typeof response.getPublicKeyAlgorithm === 'function' ? response.getPublicKeyAlgorithm() : null;
-  let spki = typeof response.getPublicKey === 'function' ? response.getPublicKey() : null;
-  if (!spki && response.attestationObject) {
-    const attested = decodeCbor(new Uint8Array(response.attestationObject));
-    const authData = attested.authData;
-    if (!authData) throw new Error('missing authenticator data');
-    const credIdLen = (authData[53] << 8) | authData[54];
-    const cose = decodeCbor(authData.subarray(55 + credIdLen));
-    alg = Number(cose['3']);
-    let jwk;
-    if (alg === -7) jwk = { kty:'EC', crv:'P-256', x:b64urlEncode(cose['-2']), y:b64urlEncode(cose['-3']), ext:true };
-    else if (alg === -257) jwk = { kty:'RSA', n:b64urlEncode(cose['-1']), e:b64urlEncode(cose['-2']), ext:true };
-    else throw new Error('unsupported biometric algorithm');
-    const algorithm = alg === -7 ? {name:'ECDSA', namedCurve:'P-256'} : {name:'RSASSA-PKCS1-v1_5', hash:'SHA-256'};
-    const key = await crypto.subtle.importKey('jwk', jwk, algorithm, true, ['verify']);
-    spki = await crypto.subtle.exportKey('spki', key);
-  }
-  if (!spki || ![ -7, -257 ].includes(alg)) throw new Error('unsupported public key');
-  return { alg, spki: bytesToB64(spki instanceof ArrayBuffer ? new Uint8Array(spki) : spki) };
-}
 async function registerBiometrics() {
   try {
-    if (!navigator.credentials || !window.PublicKeyCredential || !globalThis.crypto?.subtle) return false;
-    const publicKey = { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "บันทึกเงินพกพา" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "user", displayName: "User" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 };
+    const publicKey = { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "บันทึกเงินพกพา" }, user: { id: new Uint8Array(16), name: "user", displayName: "User" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 };
     const credential = await navigator.credentials.create({ publicKey });
-    if (!credential) return false;
-    const credId = bytesToB64(credential.rawId);
-    const info = await credentialPublicKeyInfo(credential);
-    localStorage.setItem(BIO_CRED_KEY, JSON.stringify({ id: credId, alg: info.alg, spki: info.spki }));
-    localStorage.setItem(BIO_KEY, credId);
-    return true;
+    const credId = btoa(String.fromCharCode.apply(null, new Uint8Array(credential.rawId)));
+    localStorage.setItem(BIO_KEY, credId); return true;
   } catch(e) { return false; }
 }
-async function verifyBiometricAssertion(cred, assertion, challengeBytes){
-  try {
-    const response = assertion.response;
-    const clientData = JSON.parse(new TextDecoder().decode(response.clientDataJSON));
-    if (clientData.type !== 'webauthn.get' || clientData.challenge !== b64urlEncode(challengeBytes) || clientData.origin !== location.origin) return false;
-    const authData = new Uint8Array(response.authenticatorData);
-    if (authData.length < 37) return false;
-    const flags = authData[32];
-    if (!(flags & 0x01)) return false;
-    const expectedRp = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(location.hostname)));
-    for (let i = 0; i < 32; i++) if (expectedRp[i] !== authData[i]) return false;
-    const clientHash = new Uint8Array(await crypto.subtle.digest('SHA-256', response.clientDataJSON));
-    const signed = new Uint8Array(authData.length + clientHash.length);
-    signed.set(authData, 0); signed.set(clientHash, authData.length);
-    const spki = b64ToBytes(cred.spki);
-    const signature = new Uint8Array(response.signature);
-    if (cred.alg === -7) {
-      const key = await crypto.subtle.importKey('spki', spki, { name:'ECDSA', namedCurve:'P-256' }, false, ['verify']);
-      return await crypto.subtle.verify({ name:'ECDSA', hash:'SHA-256' }, key, derEcdsaToRaw(signature), signed);
-    }
-    if (cred.alg === -257) {
-      const key = await crypto.subtle.importKey('spki', spki, { name:'RSASSA-PKCS1-v1_5', hash:'SHA-256' }, false, ['verify']);
-      return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, signature, signed);
-    }
-    return false;
-  } catch(e) { return false; }
-}
-function bioFailureAlert(){ triggerErrorVibrate(); customAlert('สแกนไม่ผ่าน หรือพาสคีย์หาย! โปรดเข้าสู่ระบบด้วยรหัส PIN 6 หลักไปก่อน\n\n(คุณสามารถกดปุ่ม 🔒 มุมขวาบนเพื่อยกเลิกรหัสเดิม แล้วตั้งรหัสใหม่เพื่อผูกสแกนนิ้วอีกครั้งได้ครับ)'); }
+
 async function loginBiometrics() {
-  if (!navigator.credentials || !globalThis.crypto?.subtle) return;
-  let storedCred = null;
-  try { const raw = readLocal(BIO_CRED_KEY); const parsed = raw ? JSON.parse(raw) : null; if (parsed && typeof parsed.id === 'string' && typeof parsed.spki === 'string') storedCred = parsed; } catch {}
-  if (!storedCred) {
-    const legacyId = readLocal(BIO_KEY);
-    if (!legacyId) return;
-    try {
-      const rawId = b64ToBytes(legacyId);
-      await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ id: rawId, type: "public-key" }], userVerification: "required", timeout: 60000 } });
-    } catch(e) { bioFailureAlert(); return; }
-    // Existing credential-id-only binding: accept this one time, then bind a fresh verifiable key.
-    const upgraded = await registerBiometrics();
-    if (!upgraded) { localStorage.removeItem(BIO_KEY); localStorage.removeItem(BIO_CRED_KEY); }
-    $('pinScreen').style.display = 'none'; startAppData();
-    showToast(upgraded ? '✓ อัปเกรดการผูกสแกนนิ้วแล้ว' : 'เข้าสู่ระบบแล้ว กรุณาตั้งสแกนนิ้วใหม่ภายหลัง');
-    return;
-  }
+  const credIdStr = readLocal(BIO_KEY); if(!credIdStr) return;
   try {
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
-    const rawId = b64ToBytes(storedCred.id);
-    const assertion = await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id: rawId, type: "public-key" }], userVerification: "required", timeout: 60000 } });
-    if (!assertion || !await verifyBiometricAssertion(storedCred, assertion, challenge)) { bioFailureAlert(); return; }
+    const rawId = Uint8Array.from(atob(credIdStr), c => c.charCodeAt(0));
+    const publicKey = { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ id: rawId, type: "public-key" }], userVerification: "required", timeout: 60000 };
+    await navigator.credentials.get({ publicKey });
     $('pinScreen').style.display = 'none'; startAppData();
-  } catch(e) { bioFailureAlert(); }
+  } catch(e) { triggerErrorVibrate(); customAlert('สแกนไม่ผ่าน หรือพาสคีย์หาย! โปรดเข้าสู่ระบบด้วยรหัส PIN 6 หลักไปก่อน\n\n(คุณสามารถกดปุ่ม 🔒 มุมขวาบนเพื่อยกเลิกรหัสเดิม แล้วตั้งรหัสใหม่เพื่อผูกสแกนนิ้วอีกครั้งได้ครับ)'); }
 }
 $('bioBtn').addEventListener('click', loginBiometrics);
 
@@ -2729,54 +2198,7 @@ $('closeGallery').addEventListener('click', () => { $('galleryOverlay').style.di
 
 function todayStr(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function thisMonthKey(){ return todayStr().slice(0,7); }
-function formatCurrency(n, currency){
-  const amount = Number(n) || 0;
-  const code = CURRENCY_SYMBOLS[currency] ? currency : 'THB';
-  if (code === 'THB') return '฿' + amount.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
-  try { return new Intl.NumberFormat('th-TH', {style:'currency', currency:code, minimumFractionDigits:2, maximumFractionDigits:2}).format(amount); }
-  catch { return (CURRENCY_SYMBOLS[code] || code + ' ') + amount.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2}); }
-}
-function fmtMoney(n){ return formatCurrency(n, activeCurrency); }
-function fmtForeignMoney(n, currency){ return formatCurrency(n, currency); }
-function accountName(id){ const account = (wallet?.accounts || []).find(item => item.id === id); return account?.name || null; }
-function accountBalances(){
-  const accounts = wallet?.accounts || [];
-  const balances = new Map(accounts.map(account => [account.id, Number(account.initialBalance) || 0]));
-  const fallbackId = accounts[0]?.id;
-  for (const tx of transactions) {
-    const id = tx.accountId && balances.has(tx.accountId) ? tx.accountId : fallbackId;
-    if (!balances.has(id)) continue;
-    const amount = parseMoneyInput(tx.amount);
-    balances.set(id, balances.get(id) + (tx.type === 'income' ? amount : -amount));
-  }
-  return balances;
-}
-function renderAccountsCard(){
-  const summary = $('accountsSummary'), totalEl = $('accountsTotal');
-  if (!summary || !wallet || !Array.isArray(wallet.accounts)) return;
-  const balances = accountBalances();
-  let total = 0;
-  const icons = { cash:'💵', bank:'🏦', card:'💳', ewallet:'📱' };
-  summary.innerHTML = '';
-  const accounts = wallet.accounts;
-  if (accounts.length === 1) {
-    const account = accounts[0];
-    const balance = balances.get(account.id) || 0;
-    total = balance;
-    summary.innerHTML = `<div class="budget-row" style="margin-bottom:0;"><span>${escapeHtml(account.name)} <span style="font-size:10px;color:var(--text-dim);">(${escapeHtml(ACCOUNT_TYPES[account.type] || 'เงินสด')})</span></span><b style="color:${balance < 0 ? 'var(--expense)' : 'var(--income)'};">${fmtMoney(balance)}</b></div>`;
-  } else {
-    for (const account of accounts) {
-      const balance = balances.get(account.id) || 0;
-      total += balance;
-      const row = document.createElement('div');
-      row.className = 'budget-row';
-      row.style.marginBottom = '6px';
-      row.innerHTML = `<span>${icons[account.type] || '💼'} ${escapeHtml(account.name)}${account.currency !== activeCurrency ? ` <span style="font-size:10px;color:var(--text-dim);">(${escapeHtml(account.currency)})</span>` : ''}</span><b style="color:${balance < 0 ? 'var(--expense)' : 'var(--income)'};">${fmtMoney(balance)}</b>`;
-      summary.appendChild(row);
-    }
-  }
-  if (totalEl) totalEl.textContent = 'รวม ' + fmtMoney(total);
-}
+function fmtMoney(n){ return '฿' + (Number(n) || 0).toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2}); }
 
 $('plannerNote').addEventListener('input', e => {
   const note = e.target.value;
@@ -2802,7 +2224,7 @@ $('saveWishBtn').addEventListener('click', async event => {
 
 function renderPlanner() {
   const container = $('wishlistContainer'); container.innerHTML = '';
-  const filtered = wishlist.filter(w => w.targetMonth === currentWishlistTab).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const filtered = wishlist.filter(w => w.targetMonth === currentWishlistTab).sort((a,b) => b.createdAt - a.createdAt);
   if (filtered.length === 0) { container.innerHTML = `<div class="empty-note">ยังไม่มีรายการสำหรับ${currentWishlistTab === 'this_month' ? 'เดือนนี้' : 'เดือนหน้า'}</div>`; return; }
   
   filtered.forEach(w => {
@@ -2840,7 +2262,7 @@ function renderPlanner() {
   });
 }
 
-function render(){ $('navCurrentDay').textContent = new Date().getDate(); renderBudget(); renderAccountsCard(); renderToday(); renderRecurring(); renderWeeklyTrend(); if($('viewPlanner').classList.contains('active')) renderPlanner(); if($('viewMonthly').classList.contains('active')) renderMonths(); if($('searchOverlay').style.display === 'flex') renderSearch($('searchInput').value); if($('reportOverlay').style.display === 'flex') renderReport(); if($('settingsOverlay').style.display === 'flex') renderSettings(); }
+function render(){ $('navCurrentDay').textContent = new Date().getDate(); renderBudget(); renderToday(); renderRecurring(); renderWeeklyTrend(); if($('viewPlanner').classList.contains('active')) renderPlanner(); if($('viewMonthly').classList.contains('active')) renderMonths(); }
 
 function renderInsight(todaySpent, dailyRemain, dailyBudgetVal) {
   const card = $('insightCard');
@@ -2936,14 +2358,9 @@ function buildTxRow(tx, isMonthlyView = false){
      if(tx.nw === 'need') nwTag = `<span class="tag-need" title="จำเป็น" aria-label="จำเป็น">✓</span>`;
      else if(tx.nw === 'want') nwTag = `<span class="tag-want">🤤 อยากได้</span>`;
   }
-  const txAccountName = tx.accountId ? accountName(tx.accountId) : null;
-  const accountTag = txAccountName ? `<span style="font-size:10px; color:var(--text-dim);"> · ${escapeHtml(txAccountName)}</span>` : '';
-  const fxLine = tx.fx ? `<div class="tx-note" style="color:var(--gold-dim);">↔ ${escapeHtml(fmtForeignMoney(tx.fx.original, tx.fx.currency))} × ${escapeHtml(String(tx.fx.rate))}</div>` : '';
-  const tagsLine = Array.isArray(tx.tags) && tx.tags.length
-    ? `<div class="tx-note">${tx.tags.map(tag => `<span style="color:var(--gold);">#${escapeHtml(tag)}</span>`).join(' ')}</div>` : '';
 
   li.innerHTML = `
-    <div class="tx-left"><div class="tx-icon">${tx.type==='expense' ? '−' : '+'}</div><div class="tx-meta"><div class="tx-cat">${dateTag}${escapeHtml(getCatDisplay(tx.category))}${accountTag} ${nwTag}</div>${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ''}${fxLine}${tagsLine}</div></div>
+    <div class="tx-left"><div class="tx-icon">${tx.type==='expense' ? '−' : '+'}</div><div class="tx-meta"><div class="tx-cat">${dateTag}${escapeHtml(getCatDisplay(tx.category))} ${nwTag}</div>${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ''}</div></div>
     <div class="tx-right"><div class="tx-amount ${tx.type}">${tx.type==='expense'?'-':'+'}${fmtMoney(tx.amount)}</div>${tx.hasSlip ? `<button class="tx-slip-btn" aria-label="ดูสลิป">🧾</button>` : ''}<button class="tx-del" aria-label="ลบรายการ">✕</button></div>
   `;
   
@@ -2962,7 +2379,7 @@ function buildTxRow(tx, isMonthlyView = false){
 }
 
 function renderToday(){
-  const t = todayStr(); const todays = transactions.filter(x => x.date === t).sort((a,b)=> (b.createdAt || 0) - (a.createdAt || 0));
+  const t = todayStr(); const todays = transactions.filter(x => x.date === t).sort((a,b)=> b.createdAt - a.createdAt);
   const expenseSum = todays.filter(x=>x.type==='expense').reduce((s,x)=>s+parseMoneyInput(x.amount),0); const incomeSum = todays.filter(x=>x.type==='income').reduce((s,x)=>s+parseMoneyInput(x.amount),0);
   $('todayExpense').textContent = fmtMoney(expenseSum); $('todayIncome').textContent = 'รายรับวันนี้: ' + fmtMoney(incomeSum);
   const list = $('todayList'); list.innerHTML = '';
@@ -2970,48 +2387,17 @@ function renderToday(){
   todays.forEach(tx=> { const row = buildTxRow(tx, false); row.classList.add('today-tx-row'); list.appendChild(row); }); 
 }
 
-function utcDateFromStr(str){ const [y,m,d] = String(str).split('-').map(Number); return Date.UTC(y, m-1, d); }
-function dateStrFromUtc(ms){ const d = new Date(ms); return d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0') + '-' + String(d.getUTCDate()).padStart(2,'0'); }
-function mondayOfDateStr(str){ const ms = utcDateFromStr(walletDate(str) ? str : todayStr()); return dateStrFromUtc(ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY_MS); }
-function recurringAnchorMonday(item){
-  if (walletDate(item.anchorDate)) return mondayOfDateStr(item.anchorDate);
-  if (Number.isFinite(item.createdAt) && Number.isFinite(+new Date(item.createdAt))) return mondayOfDateStr(new Date(item.createdAt).toISOString().slice(0,10));
-  return mondayOfDateStr(todayStr());
+function getDaysCountInCurrentMonth(targetDayOfWeek) {
+  const now = new Date(); const year = now.getFullYear(); const month = now.getMonth(); let count = 0; const date = new Date(year, month, 1);
+  while (date.getMonth() === month) { if (date.getDay() === targetDayOfWeek) count++; date.setDate(date.getDate() + 1); } return count;
 }
-function recurringOccurrences(item, startStr, endStr){
-  const days = Array.isArray(item.days) && item.days.length ? item.days : ALL_DAYS;
-  const repeat = item.repeat === 'biweekly' ? 'biweekly' : 'weekly';
-  const startMs = utcDateFromStr(startStr), endMs = utcDateFromStr(endStr);
-  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) return 0;
-  const anchorMonday = utcDateFromStr(recurringAnchorMonday(item));
-  let count = 0;
-  for (let ms = startMs; ms <= endMs; ms += DAY_MS) {
-    const dow = new Date(ms).getUTCDay();
-    if (!days.includes(dow)) continue;
-    if (repeat === 'biweekly') {
-      const weekMonday = ms - ((dow + 6) % 7) * DAY_MS;
-      const weeks = Math.round((weekMonday - anchorMonday) / (7 * DAY_MS));
-      if (((weeks % 2) + 2) % 2 !== 0) continue;
-    }
-    count++;
-  }
-  return count;
-}
-function monthRangeStr(date = new Date()){
-  const y = date.getFullYear(), m = date.getMonth();
-  const prefix = `${y}-${String(m+1).padStart(2,'0')}`;
-  return [`${prefix}-01`, `${prefix}-${String(new Date(y, m+1, 0).getDate()).padStart(2,'0')}`];
-}
-function currentWeekRangeStr(date = new Date()){
-  const today = date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
-  const monday = mondayOfDateStr(today);
-  return [monday, dateStrFromUtc(utcDateFromStr(monday) + 6 * DAY_MS)];
-}
+
 function calculateRecurringTotal(type) {
-  const [start, end] = recurViewMode === 'month' ? monthRangeStr() : currentWeekRangeStr();
   let total = 0;
   recurring.filter(r => r.type === type).forEach(item => {
-    total += parseMoneyInput(item.amount) * recurringOccurrences(item, start, end);
+    let itemTotalPerMonth = 0; const activeDays = item.days || [1,2,3,4,5,6,0];
+    activeDays.forEach(dayOfWeek => { const timesInMonth = getDaysCountInCurrentMonth(dayOfWeek); itemTotalPerMonth += parseMoneyInput(item.amount) * timesInMonth; });
+    if (recurViewMode === 'month') { total += itemTotalPerMonth; } else { total += (itemTotalPerMonth / 4.3); }
   });
   return total;
 }
@@ -3019,17 +2405,14 @@ function calculateRecurringTotal(type) {
 function renderRecurring(){
   const list = $('recurList'); list.innerHTML = '';
   const totalExp = calculateRecurringTotal('expense'); const totalInc = calculateRecurringTotal('income');
-  $('recurTotalExpLabel').textContent = `รวมรายจ่ายประจำ (${recurViewMode === 'month' ? 'เดือนนี้' : 'สัปดาห์นี้'}):`; $('recurTotalIncLabel').textContent = `รวมรายรับประจำ (${recurViewMode === 'month' ? 'เดือนนี้' : 'สัปดาห์นี้'}):`;
-  $('recurTotalExpense').textContent = fmtMoney(totalExp); $('recurTotalIncome').textContent = fmtMoney(totalInc); $('recurViewModeBtn').textContent = `มุมมอง: ${recurViewMode === 'month' ? 'เดือน' : 'สัปดาห์นี้'}`;
+  $('recurTotalExpLabel').textContent = `รวมรายจ่ายประจำ (${recurViewMode === 'month' ? 'เดือน' : 'สัปดาห์'}):`; $('recurTotalIncLabel').textContent = `รวมรายรับประจำ (${recurViewMode === 'month' ? 'เดือน' : 'สัปดาห์'}):`;
+  $('recurTotalExpense').textContent = fmtMoney(totalExp); $('recurTotalIncome').textContent = fmtMoney(totalInc); $('recurViewModeBtn').textContent = `มุมมอง: ${recurViewMode === 'month' ? 'เดือน' : 'สัปดาห์'}`;
 
   if(recurring.length === 0){ list.innerHTML = '<div class="empty-note">ยังไม่มีรายการประจำ เพิ่มไว้จะได้กดง่ายๆ</div>'; return; }
   recurring.forEach(item=>{
     const row = document.createElement('div'); row.className = 'recur-row';
     const activeDays = item.days || [1,2,3,4,5,6,0]; const dayNames = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
-    const repeat = item.repeat === 'biweekly' ? 'biweekly' : 'weekly';
-    const activeDaysStr = activeDays.length === 7
-      ? (repeat === 'biweekly' ? 'รายปักษ์ (ทุกวัน)' : 'ทุกวัน')
-      : `${repeat === 'biweekly' ? 'รายปักษ์' : 'ทุกสัปดาห์'}: ${activeDays.map(d => dayNames[d]).join(', ')}`;
+    const activeDaysStr = activeDays.length === 7 ? 'ทุกวัน' : activeDays.map(d => dayNames[d]).join(', ');
 
     let nwTag = '';
     if (item.type === 'expense' && item.nw) { if(item.nw === 'need') nwTag = `<span class="tag-need" title="จำเป็น" aria-label="จำเป็น">✓</span>`; else if(item.nw === 'want') nwTag = `<span class="tag-want">🤤 อยากได้</span>`; }
@@ -3075,11 +2458,11 @@ function updateRecurNwUI() { $('btnRecurNwNeed').className = 'nw-btn need' + (cu
 $('btnRecurNwNeed').addEventListener('click', () => { vibe(); currentRecurNw = 'need'; updateRecurNwUI(); });
 $('btnRecurNwWant').addEventListener('click', () => { vibe(); currentRecurNw = 'want'; updateRecurNwUI(); });
 
-$('toggleRecurForm').addEventListener('click', ()=>{ editingRecurId = null; $('recurOverlay').style.display = 'flex'; $('recurSheetTitle').textContent = '▸ เพิ่มรายการประจำ'; setRecurType('expense'); currentRecurNw = 'need'; updateRecurNwUI(); $('recurAmount').value=''; $('recurNote').value=''; recurSelectedDays = [1,2,3,4,5,6,0]; $('recurRepeat').value = 'weekly'; updateDaysGridUI(); $('recurAddRow').style.display = 'flex'; $('recurEditRow').style.display = 'none'; });
+$('toggleRecurForm').addEventListener('click', ()=>{ editingRecurId = null; $('recurOverlay').style.display = 'flex'; $('recurSheetTitle').textContent = '▸ เพิ่มรายการประจำ'; setRecurType('expense'); currentRecurNw = 'need'; updateRecurNwUI(); $('recurAmount').value=''; $('recurNote').value=''; recurSelectedDays = [1,2,3,4,5,6,0]; updateDaysGridUI(); $('recurAddRow').style.display = 'flex'; $('recurEditRow').style.display = 'none'; });
 
 function openRecurEdit(id) {
   editingRecurId = id; const item = recurring.find(r => r.id === id); if (!item) return;
-  $('recurOverlay').style.display = 'flex'; $('recurSheetTitle').textContent = '▸ แก้ไขรายการประจำ'; setRecurType(item.type, item.category); currentRecurNw = (item.nw) ? item.nw : 'need'; updateRecurNwUI(); $('recurAmount').value = item.amount; $('recurNote').value = item.note || ''; recurSelectedDays = item.days ? [...item.days] : [1,2,3,4,5,6,0]; $('recurRepeat').value = item.repeat === 'biweekly' ? 'biweekly' : 'weekly'; updateDaysGridUI(); $('recurAddRow').style.display = 'none'; $('recurEditRow').style.display = 'flex';
+  $('recurOverlay').style.display = 'flex'; $('recurSheetTitle').textContent = '▸ แก้ไขรายการประจำ'; setRecurType(item.type, item.category); currentRecurNw = (item.nw) ? item.nw : 'need'; updateRecurNwUI(); $('recurAmount').value = item.amount; $('recurNote').value = item.note || ''; recurSelectedDays = item.days ? [...item.days] : [1,2,3,4,5,6,0]; updateDaysGridUI(); $('recurAddRow').style.display = 'none'; $('recurEditRow').style.display = 'flex';
 }
 
 $('closeRecurSheet').addEventListener('click', ()=>{ $('recurOverlay').style.display = 'none'; editingRecurId = null; }); $('recurCancelBtn').addEventListener('click', ()=>{ $('recurOverlay').style.display = 'none'; editingRecurId = null; }); $('recurCancelBtn2').addEventListener('click', ()=>{ $('recurOverlay').style.display = 'none'; editingRecurId = null; });
@@ -3110,11 +2493,8 @@ async function processRecurSave(event) {
   const amount = walletMoney($('recurAmount').value);
   if (amount === null) { customAlert('กรุณากรอกจำนวนเงินให้ถูกต้อง'); return; }
   const id = editingRecurId;
-  const existing = id ? recurring.find(row => row.id === id) : null;
-  const repeat = $('recurRepeat').value === 'biweekly' ? 'biweekly' : 'weekly';
-  const anchorDate = existing && (existing.repeat || 'weekly') === repeat && existing.anchorDate ? existing.anchorDate : mondayOfDateStr(todayStr());
   const values = {type:recurType, amount, category:recurSelectedCat, note:$('recurNote').value.trim(),
-    days:[...recurSelectedDays], nw:recurType === 'expense' ? currentRecurNw : null, repeat, anchorDate};
+    days:[...recurSelectedDays], nw:recurType === 'expense' ? currentRecurNw : null};
   button.disabled = true;
   const saved = await changeWallet(next => {
     if (!id) { next.recurring.push({id:crypto.randomUUID(), ...values}); return; }
@@ -3183,7 +2563,7 @@ function renderMonths(){
     if (monthlyBudget === null) { keys.forEach(k => { let sum = groups[k].filter(x=>x.type==='expense').reduce((s,x)=>s + parseMoneyInput(x.amount), 0); if (sum > maxExpense) maxExpense = sum; }); }
 
     keys.forEach(key=>{
-      const [y,m] = key.split('-'); const items = groups[key].sort((a,b)=> (b.createdAt || 0) - (a.createdAt || 0));
+      const [y,m] = key.split('-'); const items = groups[key].sort((a,b)=> b.createdAt - a.createdAt);
       const expense = items.filter(x=>x.type==='expense').reduce((s,x)=>s + parseMoneyInput(x.amount), 0); const income = items.filter(x=>x.type==='income').reduce((s,x)=>s + parseMoneyInput(x.amount), 0); const net = income - expense; 
       
       let hpPct = 100;
@@ -3221,44 +2601,18 @@ function renderMonths(){
 
 function escapeHtml(str){ const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
 
-$('searchBtn').addEventListener('click', () => { $('searchOverlay').style.display = 'flex'; $('searchInput').value = ''; for (const id of ['searchFrom','searchTo','searchMin','searchMax','searchType']) $(id).value = ''; renderSearch(''); $('searchInput').focus(); });
+$('searchBtn').addEventListener('click', () => { $('searchOverlay').style.display = 'flex'; $('searchInput').value = ''; renderSearch(''); $('searchInput').focus(); });
 $('closeSearch').addEventListener('click', () => { $('searchOverlay').style.display = 'none'; });
-for (const id of ['searchInput','searchFrom','searchTo','searchMin','searchMax','searchType']) {
-  $(id).addEventListener('input', () => renderSearch($('searchInput').value));
-  $(id).addEventListener('change', () => renderSearch($('searchInput').value));
-}
+$('searchInput').addEventListener('input', (e) => { renderSearch(e.target.value); });
 function renderSearch(query) {
-  const q = String(query || '').toLowerCase().trim(); const list = $('searchList'); const summary = $('searchSummary'); list.innerHTML = '';
-  const from = $('searchFrom').value, to = $('searchTo').value, type = $('searchType').value;
-  const minRaw = $('searchMin').value.trim(), maxRaw = $('searchMax').value.trim();
-  const minAmt = minRaw === '' ? NaN : Number(minRaw), maxAmt = maxRaw === '' ? NaN : Number(maxRaw);
-  const hasFilters = Boolean(from || to || type || minRaw !== '' || maxRaw !== '');
-  if (summary) summary.textContent = '';
-  if (!q && !hasFilters) { list.innerHTML = '<div class="empty-note">พิมพ์สิ่งที่ต้องการค้นหาหรือเลือกตัวกรองด้านบนเลยครับ...</div>'; return; }
-  const results = transactions.filter(tx => {
-    const amount = parseMoneyInput(tx.amount);
-    if (type && tx.type !== type) return false;
-    if (from && (tx.date || '') < from) return false;
-    if (to && (tx.date || '') > to) return false;
-    if (minRaw !== '' && Number.isFinite(minAmt) && amount < minAmt) return false;
-    if (maxRaw !== '' && Number.isFinite(maxAmt) && amount > maxAmt) return false;
-    if (!q) return true;
-    const tags = Array.isArray(tx.tags) ? tx.tags.join(' ').toLowerCase() : '';
-    const account = tx.accountId ? (accountName(tx.accountId) || '').toLowerCase() : '';
-    return (tx.note && tx.note.toLowerCase().includes(q)) || (tx.category && tx.category.toLowerCase().includes(q)) ||
-      (getCatDisplay(tx.category) || '').toLowerCase().includes(q) || (tx.date && tx.date.includes(q)) ||
-      String(tx.amount ?? '').includes(q) || tags.includes(q) || account.includes(q);
-  }).sort((a,b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+  const q = query.toLowerCase().trim(); const list = $('searchList'); list.innerHTML = '';
+  if(!q) { list.innerHTML = '<div class="empty-note">พิมพ์สิ่งที่ต้องการค้นหาด้านบนเลยครับ...</div>'; return; }
+  const results = transactions.filter(tx => { return (tx.note && tx.note.toLowerCase().includes(q)) || (tx.category && tx.category.toLowerCase().includes(q)) || (tx.date && tx.date.includes(q)) || (tx.amount.toString().includes(q)); }).sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
   if (results.length === 0) { list.innerHTML = '<div class="empty-note">ไม่พบข้อมูลที่ตรงกัน 😢</div>'; return; }
-  if (summary) {
-    const exp = results.filter(tx => tx.type === 'expense').reduce((s, tx) => s + parseMoneyInput(tx.amount), 0);
-    const inc = results.filter(tx => tx.type === 'income').reduce((s, tx) => s + parseMoneyInput(tx.amount), 0);
-    summary.textContent = `พบ ${results.length} รายการ · รายจ่าย ${fmtMoney(exp)} · รายรับ ${fmtMoney(inc)}`;
-  }
   
   let lastMonth = '';
   results.forEach(tx => {
-    let txMonth = (tx.date || todayStr()).slice(0,7);
+    let txMonth = tx.date.slice(0,7);
     if (txMonth !== lastMonth) {
       const parts = txMonth.split('-'); const y = parts[0]; const m = parseInt(parts[1],10)-1; const mStr = `${MONTH_NAMES[m]} ${y}`;
       const header = document.createElement('div'); header.style.cssText = 'font-size:11px; color:var(--gold); padding:10px 4px 4px; border-bottom:1px solid var(--border-dim); margin-top:10px;'; header.textContent = mStr; list.appendChild(header); lastMonth = txMonth;
@@ -3293,12 +2647,6 @@ $('wipeDataBtn').addEventListener('click', () => {
         saveCloudSettings('','');
         localStorage.removeItem(PIN_KEY);
         localStorage.removeItem(BIO_KEY);
-        localStorage.removeItem(BIO_CRED_KEY);
-        for (const key of [OCR_KEY_STORAGE, OCR_CONSENT_STORAGE, BUDGET_ALERT_KEY, 'wallet-promptpay-id',
-          REMINDER_SETTINGS_KEY, REMINDER_SHOWN_KEY, DAILY_REMINDER_SHOWN_KEY]) localStorage.removeItem(key);
-        for (const key of Object.keys(localStorage)) {
-          if (key.startsWith(CLOUD_REV_KEY_PREFIX) || key.startsWith(CLOUD_WRITE_ID_KEY_PREFIX) || key.startsWith(CLOUD_LEGACY_CHECK_KEY_PREFIX) || key.startsWith(FX_RATE_KEY_PREFIX)) localStorage.removeItem(key);
-        }
       } catch {
         customAlert('ล้างข้อมูลที่แอปใช้อยู่แล้ว แต่ล้างสำเนาเก่าหรือการตั้งค่าบางส่วนไม่สำเร็จ');
         render();
@@ -3330,49 +2678,10 @@ $('btnNwNeed').addEventListener('click', () => { vibe(); currentNw = 'need'; upd
 
 let slipRequest = 0;
 let slipPreparation = null;
-function currencyLabel(code){ return code === 'THB' ? 'บาท' : code; }
-function selectedAccount(){ return (wallet?.accounts || []).find(account => account.id === $('accountInput').value) || null; }
-function refreshFxUI(tx = null){
-  const account = selectedAccount();
-  const base = activeCurrency;
-  const currency = account?.currency || base;
-  $('amountLabel').textContent = `จำนวนเงิน (${currencyLabel(currency)})`;
-  const foreign = currency !== base;
-  $('fxWrap').style.display = foreign ? 'block' : 'none';
-  if (foreign) {
-    $('fxRateLabel').textContent = `อัตราแลกเปลี่ยน (1 ${currency} = ? ${base})`;
-    if (!tx?.fx || tx.fx.currency !== currency) $('fxRateInput').value = readLocal(FX_RATE_KEY_PREFIX + currency) || '';
-  } else {
-    $('fxRateInput').value = '';
-  }
-}
-function renderAccountOptions(selectedId){
-  const select = $('accountInput');
-  const accounts = wallet?.accounts || [];
-  select.innerHTML = '';
-  accounts.forEach(account => {
-    const option = document.createElement('option');
-    option.value = account.id;
-    option.textContent = `${account.name} (${ACCOUNT_TYPES[account.type] || 'เงินสด'}${account.currency !== activeCurrency ? ' · ' + account.currency : ''})`;
-    select.appendChild(option);
-  });
-  const preferred = accounts.some(account => account.id === selectedId) ? selectedId
-    : (accounts.some(account => account.id === wallet?.defaultAccountId) ? wallet.defaultAccountId : (accounts[0]?.id || ''));
-  select.value = preferred;
-  refreshFxUI();
-}
-$('accountInput').addEventListener('change', () => refreshFxUI());
 function openSheet(tx){
   const request = ++slipRequest;
   slipPreparation = null;
-  vibe(); editingId = tx ? tx.id : null; $('overlay').style.display = 'flex'; $('sheetTitle').textContent = tx ? '▸ แก้ไขรายการ' : '▸ เพิ่มรายการ'; $('deleteRow').style.display = tx ? 'flex' : 'none'; $('dateInput').value = tx ? tx.date : todayStr(); $('noteInput').value = tx ? (tx.note || '') : ''; $('tagsInput').value = Array.isArray(tx?.tags) ? tx.tags.join(', ') : '';
-  $('ocrStatus').style.display = 'none'; $('ocrRaw').style.display = 'none'; $('ocrRawToggle').style.display = 'none'; lastOcrCombined = ''; ocrRawRevealed = false;
-  renderAccountOptions(tx?.accountId);
-  const account = selectedAccount();
-  const useFx = Boolean(tx && tx.fx && account && account.currency === tx.fx.currency && account.currency !== activeCurrency);
-  $('amountInput').value = tx ? (useFx ? tx.fx.original : tx.amount) : '';
-  refreshFxUI(tx);
-  if (useFx) $('fxRateInput').value = tx.fx.rate;
+  vibe(); editingId = tx ? tx.id : null; $('overlay').style.display = 'flex'; $('sheetTitle').textContent = tx ? '▸ แก้ไขรายการ' : '▸ เพิ่มรายการ'; $('deleteRow').style.display = tx ? 'flex' : 'none'; $('dateInput').value = tx ? tx.date : todayStr(); $('amountInput').value = tx ? tx.amount : ''; $('noteInput').value = tx ? (tx.note || '') : ''; $('ocrStatus').style.display = 'none'; $('ocrRaw').style.display = 'none'; 
   currentNw = (tx && tx.nw) ? tx.nw : 'need'; updateNwUI();
   pendingSlipDataUrl = null; removeSlipFlag = false; hideSlipPreview();
   if(tx && tx.hasSlip){ idbGetSlip(tx.id).then(dataUrl=>{ if(dataUrl && request === slipRequest) showSlipPreview(dataUrl); }).catch(()=>{}); }
@@ -3399,27 +2708,15 @@ $('fabAdd').addEventListener('click', ()=> openSheet(null)); $('closeSheet').add
 $('saveBtn').addEventListener('click', async event => {
   const button = event.currentTarget;
   if (button.disabled) return;
-  const account = selectedAccount();
-  let amount = walletMoney($('amountInput').value);
+  const amount = walletMoney($('amountInput').value);
   const date = $('dateInput').value || todayStr();
-  let fx = null;
-  if (account && account.currency !== activeCurrency) {
-    const rate = walletMoney($('fxRateInput').value);
-    if (amount === null || rate === null) { customAlert(`กรุณากรอกจำนวนเงินและอัตราแลกเปลี่ยน (1 ${account.currency} = ? ${activeCurrency})`); return; }
-    fx = { currency: account.currency, original: amount, rate };
-    amount = Math.round(amount * rate * 100) / 100;
-  }
-  if (amount === null || amount <= 0 || !walletDate(date)) { customAlert('กรุณาตรวจสอบจำนวนเงินและวันที่'); return; }
-  if (fx) localStorage.setItem(FX_RATE_KEY_PREFIX + fx.currency, String(fx.rate));
+  if (amount === null || !walletDate(date)) { customAlert('กรุณาตรวจสอบจำนวนเงินและวันที่'); return; }
   vibe([50,50,50]);
   const openId = editingId;
   const request = slipRequest;
   const id = openId || crypto.randomUUID();
-  const tags = [...new Set($('tagsInput').value.split(',').map(tag => tag.trim()).filter(Boolean))].slice(0,20);
   const values = {type:currentType, amount, category:selectedCat, date, note:$('noteInput').value.trim(),
-    nw:currentType === 'expense' ? currentNw : null,
-    accountId: account?.id || wallet?.defaultAccountId || (wallet?.accounts?.[0]?.id ?? 'default'),
-    tags};
+    nw:currentType === 'expense' ? currentNw : null};
   button.disabled = true;
   try {
     if (slipPreparation) await slipPreparation;
@@ -3430,8 +2727,6 @@ $('saveBtn').addEventListener('click', async event => {
       const original = next.transactions.find(tx => tx.id === id);
       if (openId && !original) return false;
       const row = {id, createdAt:Date.now(), hasSlip:false, ...original, ...values};
-      if (fx) row.fx = fx; else delete row.fx;
-      if (!Array.isArray(row.tags) || !row.tags.length) delete row.tags;
       if (slip) {
         receipts.put.push({id,dataUrl:slip});
         row.hasSlip = true;
@@ -3448,7 +2743,6 @@ $('saveBtn').addEventListener('click', async event => {
     render();
     if (request === slipRequest) closeSheet();
     showToast(date !== todayStr() ? `บันทึกย้อนหลังวันที่ (${date}) แล้ว` : 'บันทึกแล้ว',values.type);
-    if (values.type === 'expense') checkBudgetAlerts();
     if ($('searchOverlay').style.display === 'flex') renderSearch($('searchInput').value);
   } catch {
     if (request === slipRequest) customAlert('อ่านรูปสลิปไม่สำเร็จ กรุณาเลือกรูปใหม่หรือนำรูปออกก่อนบันทึก');
@@ -3472,125 +2766,21 @@ $('deleteBtn').addEventListener('click', () => confirmDeleteTransaction(editingI
 
 
 $('scanBtn').addEventListener('click', ()=> $('slipInput').click());
-function ocrSettings(){
-  return { key: readLocal(OCR_KEY_STORAGE) || '', consent: readLocal(OCR_CONSENT_STORAGE) === '1' };
-}
-async function callOcrSpace(file, apiKey = ocrSettings().key){
-  // The API key is user-supplied (stored only on this device) and OCR is opt-in.
-  if (!apiKey) throw new Error('OCR API key is not configured');
-  const dataUrl = await fileToDataUrlForOCR(file);
-  const form = new URLSearchParams();
-  form.append('apikey', apiKey);
-  form.append('language', 'tha');
-  form.append('OCREngine', '2');
-  form.append('scale', 'true');
-  form.append('base64Image', dataUrl);
-  const res = await fetch('https://api.ocr.space/parse/image', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: form.toString(),
-    signal: timeoutSignal(12000)
-  });
-  if(!res.ok) throw new Error('Network response was not ok');
-  const data = await res.json();
-  if(data.IsErroredOnProcessing) throw new Error(Array.isArray(data.ErrorMessage) ? data.ErrorMessage.join(', ') : String(data.ErrorMessage || 'OCR error'));
-  return (data.ParsedResults && data.ParsedResults[0] && data.ParsedResults[0].ParsedText) || '';
-}
-function parseEmvTlv(text){
-  const tags = {};
-  let index = 0;
-  const str = String(text || '');
-  while (index + 4 <= str.length) {
-    const tag = str.slice(index, index + 2), len = Number(str.slice(index + 2, index + 4));
-    if (!/^\d{2}$/.test(tag) || !Number.isInteger(len) || len < 0 || index + 4 + len > str.length) break;
-    tags[tag] = str.slice(index + 4, index + 4 + len);
-    index += 4 + len;
-  }
-  return tags;
-}
-function extractAmountFromQr(qrData){
-  const text = String(qrData || '').trim();
-  if (!text) return null;
-  if (/^000201/.test(text)) {
-    const tags = parseEmvTlv(text);
-    const amount = tags['54'] ? walletMoney(tags['54']) : null;
-    if (amount !== null) return amount;
-  }
-  return null;
-}
-function detectBankFromSlip(text){
-  const t = String(text || '').toLowerCase();
-  const banks = [
-    [['กสิกร','kasikorn','kbank'], 'ธ.กสิกรไทย'], [['ไทยพาณิชย์','scb','siam commercial'], 'ธ.ไทยพาณิชย์'],
-    [['กรุงเทพ','bangkok bank','bbl'], 'ธ.กรุงเทพ'], [['กรุงไทย','krungthai','ktb'], 'ธ.กรุงไทย'],
-    [['กรุงศรี','krungsri','bay'], 'ธ.กรุงศรีอยุธยา'], [['ttb','ทหารไทย','ธนชาต'], 'ทีทีบี'],
-    [['ออมสิน','gsb'], 'ธ.ออมสิน'], [['ธ.ก.ส.','baac'], 'ธ.ก.ส.'],
-    [['ทรูมันนี่','true money','truemoney'], 'ทรูมันนี่ วอลเล็ต'], [['พร้อมเพย์','promptpay'], 'พร้อมเพย์']
-  ];
-  const found = banks.find(([keys]) => keys.some(key => t.includes(key)));
-  return found ? found[1] : null;
-}
-function parseThaiSlipText(text){
-  return { amount: extractAmount(text), bank: detectBankFromSlip(text), category: detectCategoryFromSlipText(text) };
-}
-function scanQRCodeFromFile(file){
-  return new Promise(resolve => {
-    if (typeof jsQR !== 'function') { resolve(null); return; }
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          // Downscale large camera photos before decoding so QR scanning does not freeze the UI.
-          let w = img.width, h = img.height;
-          const maxDim = 1280;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else { w = Math.round(w * maxDim / h); h = maxDim; }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(img, 0, 0, w, h);
-          const imageData = ctx.getImageData(0, 0, w, h);
-          const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
-          resolve(code ? code.data : null);
-        } catch { resolve(null); }
-      };
-      img.onerror = () => resolve(null);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
-  });
-}
+const OCR_SPACE_API_KEY = 'K83859269288957';
+async function callOcrSpace(file){ const dataUrl = await fileToDataUrlForOCR(file); const form = new URLSearchParams(); form.append('apikey', OCR_SPACE_API_KEY); form.append('language', 'tha'); form.append('OCREngine', '2'); form.append('scale', 'true'); form.append('base64Image', dataUrl); const res = await fetch('https://api.ocr.space/parse/image', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() }); if(!res.ok) throw new Error('Network response was not ok'); const data = await res.json(); if(data.IsErroredOnProcessing) throw new Error(Array.isArray(data.ErrorMessage) ? data.ErrorMessage.join(', ') : String(data.ErrorMessage || 'OCR error')); return (data.ParsedResults && data.ParsedResults[0] && data.ParsedResults[0].ParsedText) || ''; }
+function scanQRCodeFromFile(file) { return new Promise((resolve) => { const reader = new FileReader(); reader.onload = (e) => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d'); canvas.width = img.width; canvas.height = img.height; ctx.drawImage(img, 0, 0); const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height); if (typeof jsQR !== 'undefined') { const code = jsQR(imageData.data, imageData.width, imageData.height); if (code) { resolve(code.data); return; } } resolve(null); }; img.onerror = () => resolve(null); img.src = e.target.result; }; reader.onerror = () => resolve(null); reader.readAsDataURL(file); }); }
 function fileToDataUrlForOCR(file, maxDim = 1400, quality = 0.7){ return new Promise((resolve, reject)=>{ const reader = new FileReader(); reader.onload = ()=>{ const img = new Image(); img.onload = ()=>{ let w = img.width, h = img.height; if(w > maxDim || h > maxDim){ if(w > h){ h = Math.round(h * maxDim / w); w = maxDim; } else{ w = Math.round(w * maxDim / h); h = maxDim; } } const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); resolve(canvas.toDataURL('image/jpeg', quality)); }; img.onerror = reject; img.src = reader.result; }; reader.onerror = reject; reader.readAsDataURL(file); }); }
 
-$('ocrRawToggle').addEventListener('click', () => {
-  ocrRawRevealed = !ocrRawRevealed;
-  if (!lastOcrCombined) return;
-  $('ocrRaw').textContent = ocrRawRevealed ? ('ข้อความดิบ: ' + lastOcrCombined.slice(0,300)) : 'ข้อความดิบถูกซ่อนไว้เพื่อความเป็นส่วนตัว — แตะ "แสดงข้อความดิบ" หากต้องการดู';
-  $('ocrRawToggle').textContent = ocrRawRevealed ? '🙈 ซ่อนข้อความดิบ' : '👁 แสดงข้อความดิบ';
-});
-function showOcrRaw(combined){
-  lastOcrCombined = combined || '';
-  ocrRawRevealed = false;
-  $('ocrRawToggle').style.display = lastOcrCombined ? 'inline-block' : 'none';
-  $('ocrRaw').style.display = lastOcrCombined ? 'block' : 'none';
-  $('ocrRaw').textContent = 'ข้อความดิบถูกซ่อนไว้เพื่อความเป็นส่วนตัว — แตะ "แสดงข้อความดิบ" หากต้องการดู';
-  $('ocrRawToggle').textContent = '👁 แสดงข้อความดิบ';
-}
-async function handleSlipFile(file){
+$('slipInput').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
   if (!file) return;
-  if (file.type && !file.type.startsWith('image/')) { showToast('กรุณาเลือกรูปภาพสลิป'); return; }
-  if ($('overlay').style.display !== 'flex') openSheet(null);
   const request = ++slipRequest;
   const initialAmount = $('amountInput').value;
   const status = $('ocrStatus');
+  const rawText = $('ocrRaw');
   status.style.display = 'block';
-  $('ocrRaw').style.display = 'none';
-  $('ocrRawToggle').style.display = 'none';
-  lastOcrCombined = ''; ocrRawRevealed = false;
+  rawText.style.display = 'none';
   status.textContent = 'กำลังอ่านสลิป...';
   const prepare = compressSlipImage(file);
   slipPreparation = prepare;
@@ -3603,76 +2793,23 @@ async function handleSlipFile(file){
     if (request === slipRequest) status.textContent = 'อ่านรูปไม่ได้ กรุณาเลือกรูปใหม่';
   });
   try {
-    const [, qrData] = await Promise.all([prepare, scanQRCodeFromFile(file).catch(() => null)]);
+    const [,text,qrData] = await Promise.all([prepare,callOcrSpace(file).catch(() => ''),scanQRCodeFromFile(file)]);
     if (request !== slipRequest) return;
-    let amount = qrData ? extractAmountFromQr(qrData) : null;
-    let combined = '';
-    const ocr = ocrSettings();
-    if (amount) {
-      // A QR that already contains the amount avoids uploading the slip to the OCR service.
-      combined = qrData || '';
-      const qrBank = detectBankFromSlip(qrData || '');
-      status.textContent = `ยอดจาก QR ${fmtMoney(amount)}${qrBank ? ' · ' + qrBank : ''} — ตรวจสอบก่อนบันทึก`;
-    } else if (navigator.onLine === false) {
-      combined = qrData || '';
-      status.textContent = qrData ? 'ออฟไลน์อยู่: ไม่พบยอดใน QR กรุณาพิมพ์ยอดเงินเอง' : 'ออฟไลน์อยู่: อ่านข้อความบนสลิปไม่ได้ กรุณาพิมพ์ยอดเงินเอง';
-    } else if (!ocr.consent || !ocr.key) {
-      combined = qrData || '';
-      status.textContent = qrData
-        ? 'ไม่พบยอดใน QR และยังไม่ได้เปิดใช้ OCR (ตั้งค่าได้ที่ ⚙️ ตั้งค่า) กรุณาพิมพ์ยอดเงินเอง'
-        : 'ยังไม่ได้เปิดใช้ OCR — สแกน QR ในเครื่องไม่พบยอด หรือจะตั้งค่า OCR.space ที่ ⚙️ ตั้งค่า แล้วลองใหม่ / พิมพ์ยอดเงินเอง';
-    } else {
-      status.textContent = 'กำลังอ่านข้อความบนสลิป...';
-      const text = await callOcrSpace(file, ocr.key).catch(() => '');
-      if (request !== slipRequest) return;
-      const parsed = parseThaiSlipText(text);
-      amount = parsed.amount || (qrData ? extractAmountFromQr(qrData) : null);
-      combined = (text + ' ' + (qrData || '')).trim();
-      status.textContent = amount
-        ? `ยอดที่พบ ${fmtMoney(amount)}${parsed.bank ? ' · ' + parsed.bank : ''}${parsed.category && customCats.expense.includes(parsed.category) ? ' · หมวด ' + getCatDisplay(parsed.category) : ''} — ตรวจสอบก่อนบันทึก`
-        : (text ? 'ค้นหายอดไม่เจอ กรุณาพิมพ์ยอดเงินเอง' : 'อ่านข้อความสลิปไม่สำเร็จ กรุณาพิมพ์ยอดเงินเอง');
-      if (!amount && typeof jsQR !== 'function') status.textContent = 'ตัวสแกน QR โหลดไม่สำเร็จ และอ่านข้อความสลิปไม่ได้ กรุณาพิมพ์ยอดเงินเอง';
-    }
+    const amount = extractAmount(text) || (qrData ? extractAmount(qrData) : null);
     if (amount && $('amountInput').value === initialAmount) $('amountInput').value = amount.toFixed(2);
-    const detectedCat = combined ? detectCategoryFromSlipText(combined) : null;
+    status.textContent = amount ? `ยอดที่พบ ${fmtMoney(amount)} — ตรวจสอบก่อนบันทึก` : 'ค้นหายอดไม่เจอ กรุณาพิมพ์ยอดเงินเอง';
+    const combined = (text + ' ' + (qrData || '')).trim();
+    const detectedCat = detectCategoryFromSlipText(combined);
     if (detectedCat && currentType === 'expense' && customCats.expense.includes(detectedCat)) {
       renderCatGrid('catGrid','expense',detectedCat,c => { selectedCat = c; });
     }
-    if (combined) showOcrRaw(combined);
+    rawText.style.display = 'block';
+    rawText.textContent = 'ข้อความดิบ: ' + (combined.slice(0,300) || 'ไม่พบข้อความ');
   } catch {
-    if (request === slipRequest) {
-      slipPreparation = null;
-      pendingSlipDataUrl = null;
-      status.textContent = 'อ่านรูปไม่ได้ กรุณาเลือกรูปใหม่';
-    }
+    if (request === slipRequest) status.textContent = 'อ่านรูปไม่ได้ กรุณาเลือกรูปใหม่';
   }
-}
-$('slipInput').addEventListener('change', event => {
-  const file = event.target.files[0];
-  event.target.value = '';
-  if (file) handleSlipFile(file);
 });
-function detectCategoryFromSlipText(text){
-  const t = String(text || '').toLowerCase();
-  if (!t) return null;
-  const rules = [
-    ['อาหาร', ['ข้าว','อาหาร','กาแฟ','เครื่องดื่ม','7-eleven','เซเว่น','mk restaurant','foodpanda','grab food','lineman','ร้านอาหาร','ชาบู','ก๋วยเตี๋ยว']],
-    ['เดินทาง', ['bts','mrt','รถไฟฟ้า','วิน','มอเตอร์ไซค์','น้ำมัน','ปตท','bangchak','บางจาก','taxi','แท็กซี่','bolt','grab']],
-    ['ช้อปปิ้ง', ['shopee','tiktok','lazada','ช้อปปิ้ง','ช้อปปี้','ลาซาด้า','เซ็นทรัล','บิ๊กซี','โลตัส','ดูโฮม','ห้างสรรพสินค้า']],
-    ['ของใช้', ['ของใช้','ซูเปอร์มาร์เก็ต','มาร์เก็ต','tops','แม็คโคร']],
-    ['บันเทิง', ['netflix','spotify','steam','เกม','ภาพยนตร์','คอนเสิร์ต','youtube']],
-    ['การเรียน', ['หนังสือ','การเรียน','มหาวิทยาลัย','มหาลัย','course','tuition','ค่าเทอม']],
-    ['หอพัก', ['หอพัก','ค่าเช่า','rent','dorm']],
-    ['อื่นๆ', ['ค่าไฟ','ค่าน้ำ','ค่าเน็ต','ais','dtac','true move','การไฟฟ้า','ประปา','bill payment']]
-  ];
-  let best = null;
-  for (const [category, keywords] of rules) {
-    for (const keyword of keywords) {
-      if (t.includes(keyword) && (!best || keyword.length > best.length)) best = { category, length: keyword.length };
-    }
-  }
-  return best ? best.category : null;
-}
+function detectCategoryFromSlipText(text){ const t = text.toLowerCase(); const shoppingKeywords = ['shopee','tiktok','lazada','ช้อปปิ้ง','ช้อปปี้','ลาซาด้า']; if(shoppingKeywords.some(k => t.includes(k))) return 'ช้อปปิ้ง'; return null; }
 function extractAmount(text){
   if (!text) return null;
   const normalized = text.replace(/[๐-๙]/g, digit => String(digit.charCodeAt(0) - 0x0e50));
@@ -3708,28 +2845,24 @@ $('saveBudgetBtn').addEventListener('click', async () => {
     customAlert('กรุณากรอกงบเป็นจำนวนเงินมากกว่า 0');
     return;
   }
-  const clearedBoth = !month && !day;
   if (!await changeWallet(next => {
-    // An empty field clears that budget instead of silently keeping the previous value.
-    next.monthlyBudget = month ? monthly : null;
-    next.customDailyBudget = day ? daily : null;
+    if (month) next.monthlyBudget = monthly;
+    if (day) next.customDailyBudget = daily;
   })) return;
   render();
-  localStorage.removeItem(BUDGET_ALERT_KEY);
   $('budgetOverlay').style.display = 'none';
-  showToast(clearedBoth ? '✓ ลบงบประมาณแล้ว' : '✓ อัปเดตงบประมาณแล้ว');
+  showToast('✓ อัปเดตงบประมาณแล้ว');
 });
 $('clearBudgetBtn').addEventListener('click', () => {
   customConfirm('ต้องการลบงบประมาณหรือไม่?', async yes => {
     if (!yes || !await changeWallet(next => { next.monthlyBudget = null; next.customDailyBudget = null; })) return;
     render();
-    localStorage.removeItem(BUDGET_ALERT_KEY);
     $('budgetOverlay').style.display = 'none';
   });
 });
 
 const walletDateTime = new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short'});
-for (const [panel,close] of [['backupOverlay','closeBackup'],['trashOverlay','closeTrash'],['compareOverlay','closeCompare'],['settingsOverlay','closeSettings'],['reportOverlay','closeReport'],['promptPayOverlay','closePromptPay']]) {
+for (const [panel,close] of [['backupOverlay','closeBackup'],['trashOverlay','closeTrash'],['compareOverlay','closeCompare']]) {
   $(panel).addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -3744,23 +2877,21 @@ function closeWalletPanel(panel,trigger){
 async function renderBackupStatus(){
   try {
     const db = await openStateDB();
-    const {saved, snapshot, slipKeys} = await new Promise((resolve,reject) => {
+    const {saved, snapshot, count} = await new Promise((resolve,reject) => {
       const tx = db.transaction([STATE_DB_STORE,WALLET_SLIP_STORE]);
       const state = tx.objectStore(STATE_DB_STORE);
       const last = state.get(BACKUP_STATUS_KEY);
       const latest = state.get('latest');
-      const slipKeys = tx.objectStore(WALLET_SLIP_STORE).getAllKeys();
+      const slipCount = tx.objectStore(WALLET_SLIP_STORE).count();
       tx.oncomplete = () => {
         db.close();
-        resolve({saved:last.result, snapshot:latest.result, slipKeys:slipKeys.result || []});
+        resolve({saved:last.result, snapshot:latest.result, count:slipCount.result});
       };
       tx.onabort = () => { db.close(); reject(tx.error); };
     });
     $('backupLast').textContent = saved
       ? `${walletDateTime.format(saved.at)} · ${saved.transactions} รายการ · ${saved.slips} สลิป`
       : 'ยังไม่มีประวัติการส่งออก';
-    const expiredIds = new Set((snapshot?.trash || []).filter(isTrashExpired).map(entry => String(entry.row?.id)));
-    const count = slipKeys.filter(key => !expiredIds.has(String(key))).length;
     const trashCount = snapshot?.trash?.length || 0;
     $('backupCounts').textContent = `${snapshot?.transactions?.length || 0} รายการ · ${count} สลิป · ${trashCount} ในถังขยะ`;
   } catch {
@@ -3843,9 +2974,8 @@ function renderTrash(){
         if (!yes || !await changeWallet((next,receipts) => {
           if (!next.trash.some(entry => entry.row.id === row.id) || next.transactions.some(tx => tx.id === row.id)) return false;
           next.trash = next.trash.filter(entry => entry.row.id !== row.id);
-          next.trashDeleted = [...new Set([...(next.trashDeleted || []), row.id])];
           receipts.remove.push(row.id);
-        })) return;
+        },{skipCloud:true})) return;
         renderTrash();
         showToast('ลบถาวรแล้ว');
       });
@@ -3874,162 +3004,26 @@ function downloadWalletFile(blob,filename){
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
-  link.style.display = 'none';
-  document.body.appendChild(link);
   link.click();
-  link.remove();
   setTimeout(() => URL.revokeObjectURL(url),30000);
-}
-// Minimal store-only ZIP writer/reader (UTF-8 names, CRC-32). No external library
-// and no network involved; slips travel as separate image files inside the archive.
-const CRC32_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let i = 0; i < 256; i++) {
-    let c = i;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-    table[i] = c >>> 0;
-  }
-  return table;
-})();
-const zipTextEncoder = new TextEncoder();
-const zipTextDecoder = new TextDecoder();
-function crc32Bytes(bytes){
-  let crc = 0xFFFFFFFF;
-  for (let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-  return (crc ^ 0xFFFFFFFF) >>> 0;
-}
-function buildZipBlob(entries){
-  const chunks = [], central = [];
-  let offset = 0;
-  const now = new Date();
-  const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
-  const dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
-  for (const entry of entries) {
-    const nameBytes = zipTextEncoder.encode(entry.name);
-    const data = entry.data instanceof Uint8Array ? entry.data : zipTextEncoder.encode(String(entry.data));
-    const crc = crc32Bytes(data);
-    const local = new Uint8Array(30 + nameBytes.length);
-    const lv = new DataView(local.buffer);
-    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
-    lv.setUint16(8,0,true); lv.setUint16(10,dosTime,true); lv.setUint16(12,dosDate,true);
-    lv.setUint32(14,crc,true); lv.setUint32(18,data.length,true); lv.setUint32(22,data.length,true);
-    lv.setUint16(26,nameBytes.length,true); lv.setUint16(28,0,true);
-    local.set(nameBytes,30);
-    chunks.push(local,data);
-    const cen = new Uint8Array(46 + nameBytes.length);
-    const cv = new DataView(cen.buffer);
-    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
-    cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true); cv.setUint16(12,dosTime,true); cv.setUint16(14,dosDate,true);
-    cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
-    cv.setUint16(28,nameBytes.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
-    cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,offset,true);
-    cen.set(nameBytes,46);
-    central.push(cen);
-    offset += local.length + data.length;
-  }
-  const centralSize = central.reduce((sum, chunk) => sum + chunk.length, 0);
-  const end = new Uint8Array(22);
-  const ev = new DataView(end.buffer);
-  ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
-  ev.setUint16(8,entries.length,true); ev.setUint16(10,entries.length,true);
-  ev.setUint32(12,centralSize,true); ev.setUint32(16,offset,true); ev.setUint16(20,0,true);
-  return new Blob([...chunks, ...central, end], {type:'application/zip'});
-}
-async function parseZipEntries(buffer){
-  const bytes = new Uint8Array(buffer), view = new DataView(buffer);
-  if (bytes.length < 22) throw new Error('invalid zip');
-  let eocd = -1;
-  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
-    if (view.getUint32(i,true) === 0x06054b50) { eocd = i; break; }
-  }
-  if (eocd < 0) throw new Error('invalid zip');
-  const total = view.getUint16(eocd + 10, true);
-  let offset = view.getUint32(eocd + 16, true);
-  if (total > 10000) throw new Error('invalid zip');
-  const entries = [];
-  for (let n = 0; n < total; n++) {
-    if (offset + 46 > bytes.length || view.getUint32(offset,true) !== 0x02014b50) throw new Error('invalid zip');
-    const flags = view.getUint16(offset + 8, true), method = view.getUint16(offset + 10, true);
-    if (flags & 1) throw new Error('encrypted zip');
-    const compSize = view.getUint32(offset + 20, true);
-    const nameLen = view.getUint16(offset + 28, true), extraLen = view.getUint16(offset + 30, true), commentLen = view.getUint16(offset + 32, true);
-    const localOffset = view.getUint32(offset + 42, true);
-    if (offset + 46 + nameLen > bytes.length) throw new Error('invalid zip');
-    const name = zipTextDecoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
-    offset += 46 + nameLen + extraLen + commentLen;
-    if (localOffset + 30 > bytes.length || view.getUint32(localOffset,true) !== 0x04034b50) throw new Error('invalid zip');
-    const lNameLen = view.getUint16(localOffset + 26, true), lExtraLen = view.getUint16(localOffset + 28, true);
-    const start = localOffset + 30 + lNameLen + lExtraLen;
-    if (start + compSize > bytes.length) throw new Error('invalid zip');
-    const compressed = bytes.subarray(start, start + compSize);
-    let data;
-    if (method === 0) data = compressed;
-    else if (method === 8 && typeof DecompressionStream === 'function') {
-      data = new Uint8Array(await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-    } else throw new Error('unsupported zip method');
-    entries.push({name, data});
-  }
-  return entries;
-}
-function dataUrlToBytes(dataUrl){
-  const match = /^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/i.exec(String(dataUrl || ''));
-  if (!match) throw new Error('invalid slip data');
-  const binary = atob(match[2]);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return {mime: match[1].toLowerCase(), bytes};
-}
-function bytesToDataUrl(bytes, mime){
-  let binary = '';
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-  return `data:${mime};base64,${btoa(binary)}`;
-}
-async function collectBackupData(){
-  await walletWrites;
-  const {state, slips} = await readReceipts(await openStateDB(), WALLET_SLIP_STORE, true);
-  if (!state?.walletWriteId) throw new Error('no wallet');
-  const snapshot = normalizeWallet(state);
-  delete snapshot.walletWriteId;
-  delete snapshot.reset;
-  const expiredEntries = (snapshot.trash || []).filter(entry => isTrashExpired(entry));
-  const expired = new Set(expiredEntries.map(entry => entry.row.id));
-  snapshot.trash = (snapshot.trash || []).filter(entry => !expired.has(entry.row.id));
-  snapshot.trashDeleted = [...new Set([...(snapshot.trashDeleted || []), ...expired])];
-  const included = slips.filter(slip => !expired.has(String(slip.id)));
-  return {snapshot, slips:included};
-}
-async function recordBackupExport(count, slipCount){
-  try { if (!intentionalWipe) await saveBackupStatus({at:Date.now(),transactions:count,slips:slipCount}); }
-  catch { $('backupLast').textContent = 'ส่งออกแล้ว แต่บันทึกประวัติไม่สำเร็จ'; }
-  if ($('backupOverlay').style.display === 'flex') renderBackupStatus();
 }
 $('exportBtn').addEventListener('click', async () => {
   try {
-    const {snapshot, slips} = await collectBackupData();
-    const payload = {...snapshot, slips, exportedAt:new Date().toISOString()};
+    await walletWrites;
+    const {state,slips} = await readReceipts(await openStateDB(),WALLET_SLIP_STORE,true);
+    if (!state?.walletWriteId) throw new Error('no wallet');
+    const {walletWriteId,reset, ...snapshot} = state;
+    const expired = new Set((snapshot.trash || []).filter(entry => isTrashExpired(entry)).map(entry => entry.row.id));
+    snapshot.trash = (snapshot.trash || []).filter(entry => !expired.has(entry.row.id));
+    const included = slips.filter(slip => !expired.has(slip.id));
+    const at = Date.now();
+    const payload = {...snapshot, slips:included, exportedAt:new Date(at).toISOString()};
     downloadWalletFile(new Blob([JSON.stringify(payload)],{type:'application/json'}),`wallet-backup-${todayStr()}.json`);
-    await recordBackupExport(payload.transactions.length, slips.length);
-    showToast(`ส่งออกไฟล์สำรองพร้อมสลิป ${slips.length} รูปแล้ว`);
+    try { if (!intentionalWipe) await saveBackupStatus({at,transactions:payload.transactions.length,slips:included.length}); }
+    catch { $('backupLast').textContent = 'ส่งออกแล้ว แต่บันทึกประวัติไม่สำเร็จ'; }
+    if ($('backupOverlay').style.display === 'flex') renderBackupStatus();
+    showToast(`ส่งออกไฟล์สำรองพร้อมสลิป ${included.length} รูปแล้ว`);
   } catch { customAlert('สร้างไฟล์สำรองไม่สำเร็จ กรุณาลองอีกครั้ง'); }
-});
-$('exportZipBtn').addEventListener('click', async () => {
-  try {
-    const {snapshot, slips} = await collectBackupData();
-    const exportedAt = new Date().toISOString();
-    const entries = [{name:'wallet.json', data: zipTextEncoder.encode(JSON.stringify({...snapshot, exportedAt}))}];
-    let skipped = 0;
-    for (const slip of slips) {
-      try {
-        const {mime, bytes} = dataUrlToBytes(slip.dataUrl);
-        const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
-        entries.push({name:`slips/${encodeURIComponent(String(slip.id))}.${ext}`, data:bytes});
-      } catch { skipped++; }
-    }
-    downloadWalletFile(buildZipBlob(entries), `wallet-backup-${todayStr()}.zip`);
-    await recordBackupExport(snapshot.transactions.length, slips.length - skipped);
-    showToast(`ส่งออก ZIP พร้อมสลิป ${slips.length - skipped} รูปแล้ว${skipped ? ` (ข้ามสลิปเสีย ${skipped} รูป)` : ''}`);
-  } catch { customAlert('สร้างไฟล์ ZIP ไม่สำเร็จ กรุณาลองอีกครั้ง'); }
 });
 function csvCell(value){
   let text = String(value ?? '');
@@ -4045,42 +3039,14 @@ $('exportCsvBtn').addEventListener('click', () => {
   showToast('ดาวน์โหลด CSV แล้ว');
 });
 $('importBtn').addEventListener('click', () => $('importFile').click());
-async function readImportSource(file){
-  const name = String(file.name || '');
-  const isZip = /\.zip$/i.test(name) || /zip/i.test(file.type || '');
-  if (!isZip) return JSON.parse(await file.text());
-  const entries = await parseZipEntries(await file.arrayBuffer());
-  const walletEntry = entries.find(entry => entry.name === 'wallet.json' || entry.name === './wallet.json' || entry.name === 'wallet/wallet.json');
-  if (!walletEntry) throw new Error('missing wallet.json');
-  const source = JSON.parse(zipTextDecoder.decode(walletEntry.data));
-  if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error('invalid wallet.json');
-  const mimeByExt = {jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', gif:'image/gif'};
-  const slips = [];
-  for (const entry of entries) {
-    if (!entry.name.startsWith('slips/')) continue;
-    const base = entry.name.slice('slips/'.length);
-    const dot = base.lastIndexOf('.');
-    if (dot < 1) continue;
-    const mime = mimeByExt[base.slice(dot + 1).toLowerCase()];
-    if (!mime) continue;
-    let id;
-    try { id = decodeURIComponent(base.slice(0, dot)); } catch { continue; }
-    if (!id || entry.data.length === 0) continue;
-    slips.push({id, dataUrl: bytesToDataUrl(entry.data, mime)});
-  }
-  source.slips = slips;
-  return source;
-}
 $('importFile').addEventListener('change', async event => {
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
   try {
-    const source = await readImportSource(file);
+    const source = JSON.parse(await file.text());
     const incoming = validatedBackup(source);
     incoming.hasCategoryData = !!source.customCats;
-    incoming.hasAccountsData = Array.isArray(source.accounts) && source.accounts.length > 0;
-    incoming.hasCurrencyData = typeof source.currency === 'string';
     const slips = Array.isArray(incoming.slips) ? incoming.slips : [];
     const trashCount = incoming.trash.filter(entry => !isTrashExpired(entry)).length;
     customConfirm(`รวม ${incoming.transactions.length} รายการ สลิป ${slips.length} รูป และข้อมูลในถังขยะ ${trashCount} รายการจากไฟล์หรือไม่?`,async yes => {
@@ -4114,432 +3080,36 @@ $('importFile').addEventListener('change', async event => {
 });
 
 
-const REMINDER_SETTINGS_KEY = 'wallet_reminder_settings_v1'; const REMINDER_SHOWN_KEY = 'wallet_reminder_shown_v1'; const DAILY_REMINDER_SHOWN_KEY = 'wallet_daily_reminder_shown_v1';
-function loadReminderSettings(){ try{ const raw = localStorage.getItem(REMINDER_SETTINGS_KEY); if(!raw) return { enabled: false, daysBefore: 0, note: '', dailyEnabled: false, dailyTime: '20:00' }; return Object.assign({ enabled: false, daysBefore: 0, note: '', dailyEnabled: false, dailyTime: '20:00' }, JSON.parse(raw)); }catch(e){ return { enabled: false, daysBefore: 0, note: '', dailyEnabled: false, dailyTime: '20:00' }; } }
+const REMINDER_SETTINGS_KEY = 'wallet_reminder_settings_v1'; const REMINDER_SHOWN_KEY = 'wallet_reminder_shown_v1'; 
+function loadReminderSettings(){ try{ const raw = localStorage.getItem(REMINDER_SETTINGS_KEY); if(!raw) return { enabled: false, daysBefore: 0, note: '' }; return Object.assign({ enabled: false, daysBefore: 0, note: '' }, JSON.parse(raw)); }catch(e){ return { enabled: false, daysBefore: 0, note: '' }; } }
 function saveReminderSettings(settings){ localStorage.setItem(REMINDER_SETTINGS_KEY, JSON.stringify(settings)); }
 function lastDayOfMonth(date){ return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate(); }
 function monthKey(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`; }
-function showAppNotification(title, body, tag = 'wallet') {
-  if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.getRegistration()
-    .then(registration => registration?.showNotification(title, { body, icon:'./icon-192.png', tag })).catch(() => {});
-}
 function checkMonthEndReminder(){
-  const settings = loadReminderSettings(); if(!settings.enabled) return false;
+  const settings = loadReminderSettings(); if(!settings.enabled) return;
   const now = new Date(); const lastDay = lastDayOfMonth(now); const reminderDay = Math.max(1, lastDay - (settings.daysBefore || 0));
-  if(now.getDate() < reminderDay) return false; 
+  if(now.getDate() < reminderDay) return; 
   const key = monthKey(now); let shownMap = {}; try{ shownMap = JSON.parse(localStorage.getItem(REMINDER_SHOWN_KEY) || '{}'); }catch(e){}
-  if(shownMap[key]) return false; 
+  if(shownMap[key]) return; 
   const msg = settings.note && settings.note.trim() ? `📅 ใกล้สิ้นเดือนแล้ว! อย่าลืม: ${settings.note}` : '📅 ใกล้สิ้นเดือนแล้ว! อย่าลืมโอนเงินไปบัญชีออม/ลงทุนตามแผน';
   $('reminderBannerText').textContent = msg; $('reminderBanner').style.display = 'flex';
-  showAppNotification('บันทึกเงินพกพา', msg, 'wallet-month-end');
-  return true;
-}
-function checkDailyReminder(){
-  const settings = loadReminderSettings(); if(!settings.dailyEnabled) return false;
-  const now = new Date(); const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-  if (hhmm < (settings.dailyTime || '20:00')) return false;
-  const key = todayStr(); let shownMap = {}; try{ shownMap = JSON.parse(localStorage.getItem(DAILY_REMINDER_SHOWN_KEY) || '{}'); }catch(e){}
-  if (shownMap[key]) return false;
-  shownMap[key] = true; try{ localStorage.setItem(DAILY_REMINDER_SHOWN_KEY, JSON.stringify(shownMap)); }catch(e){}
-  const msg = settings.note && settings.note.trim() ? `⏰ เตือนประจำวัน: ${settings.note.trim()}` : '⏰ เตือนประจำวัน: อย่าลืมบันทึกรายรับ–รายจ่ายวันนี้';
-  $('reminderBannerText').textContent = msg; $('reminderBanner').style.display = 'flex';
-  showAppNotification('เตือนบันทึกเงินรายวัน', msg, 'wallet-daily');
-  return true;
-}
-function checkBudgetAlerts(){
-  if (!wallet) return;
-  let alerts = {}; try { alerts = JSON.parse(readLocal(BUDGET_ALERT_KEY) || '{}') || {}; } catch { alerts = {}; }
-  const key = thisMonthKey(), today = todayStr();
-  const monthSpent = transactions.filter(t => t.type === 'expense' && (t.date || '').slice(0,7) === key).reduce((s,t) => s + parseMoneyInput(t.amount), 0);
-  const todaySpent = transactions.filter(t => t.type === 'expense' && t.date === today).reduce((s,t) => s + parseMoneyInput(t.amount), 0);
-  const messages = [];
-  const shownKeys = new Set();
-  const consider = (scope, spent, budget, label) => {
-    if (budget === null || budget === undefined || !(budget > 0)) return;
-    const ratio = spent / budget;
-    const level = ratio > 1 ? 'over' : ratio >= 0.8 ? 'warn' : null;
-    if (!level) return;
-    const alertKey = `${scope}-${scope === 'month' ? key : today}`;
-    if (shownKeys.has(alertKey)) return;
-    if (alerts[alertKey] === level || (alerts[alertKey] === 'over' && level === 'warn')) return;
-    alerts[alertKey] = level;
-    shownKeys.add(alertKey);
-    if (level === 'over') messages.push(`🚨 ${label}เกินงบแล้ว ${fmtMoney(spent - budget)} (ใช้ ${fmtMoney(spent)} / ${fmtMoney(budget)})`);
-    else messages.push(`⚠️ ${label}ใช้ไป ${Math.round(ratio * 100)}% ของงบแล้ว (${fmtMoney(spent)} / ${fmtMoney(budget)})`);
-  };
-  const now = new Date();
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  consider('month', monthSpent, monthlyBudget, 'งบเดือนนี้');
-  const dailyTarget = customDailyBudget !== null ? customDailyBudget : (monthlyBudget !== null ? monthlyBudget / daysInMonth : null);
-  consider('day', todaySpent, dailyTarget, 'งบวันนี้');
-  try { localStorage.setItem(BUDGET_ALERT_KEY, JSON.stringify(alerts)); } catch {}
-  if (messages.length) showToast(messages.join(' • '), 'expense');
-  for (const msg of messages) showAppNotification('แจ้งเตือนงบประมาณ', msg, 'wallet-budget');
+  if ('Notification' in window && Notification.permission === 'granted') {
+    navigator.serviceWorker?.getRegistration()
+      .then(registration => registration?.showNotification('บันทึกเงินพกพา', {
+        body:msg, icon:'./icon-192.png', tag:'wallet-month-end'
+      })).catch(() => {});
+  }
 }
 function markReminderShown(){ const key = monthKey(new Date()); let shownMap = {}; try{ shownMap = JSON.parse(localStorage.getItem(REMINDER_SHOWN_KEY) || '{}'); }catch(e){} shownMap[key] = true; localStorage.setItem(REMINDER_SHOWN_KEY, JSON.stringify(shownMap)); $('reminderBanner').style.display = 'none'; }
 $('reminderDoneBtn').addEventListener('click', ()=>{ markReminderShown(); showToast('✓ บันทึกแล้ว เจอกันเดือนหน้า'); }); $('reminderDismissBtn').addEventListener('click', markReminderShown);
-$('editReminderBtn').addEventListener('click', ()=>{ const s = loadReminderSettings(); $('reminderEnabled').checked = s.enabled; $('reminderDaysBefore').value = s.daysBefore || 0; $('reminderNote').value = s.note || ''; $('reminderDailyEnabled').checked = !!s.dailyEnabled; $('reminderDailyTime').value = s.dailyTime || '20:00'; $('reminderNotifStatus').textContent = ('Notification' in window) ? (Notification.permission === 'granted' ? '✓ เปิดสิทธิ์แจ้งเตือนแล้ว' : 'ยังไม่ได้เปิดสิทธิ์แจ้งเตือน') : 'เบราว์เซอร์นี้ไม่รองรับ Notification'; $('reminderOverlay').style.display = 'flex'; });
+$('editReminderBtn').addEventListener('click', ()=>{ const s = loadReminderSettings(); $('reminderEnabled').checked = s.enabled; $('reminderDaysBefore').value = s.daysBefore || 0; $('reminderNote').value = s.note || ''; $('reminderNotifStatus').textContent = ('Notification' in window) ? (Notification.permission === 'granted' ? '✓ เปิดสิทธิ์แจ้งเตือนแล้ว' : 'ยังไม่ได้เปิดสิทธิ์แจ้งเตือน') : 'เบราว์เซอร์นี้ไม่รองรับ Notification'; $('reminderOverlay').style.display = 'flex'; });
 $('closeReminderOverlay').addEventListener('click', ()=>{ $('reminderOverlay').style.display = 'none'; }); $('cancelReminderBtn').addEventListener('click', ()=>{ $('reminderOverlay').style.display = 'none'; });
 $('reminderNotifPermBtn').addEventListener('click', ()=>{ if(!('Notification' in window)){ $('reminderNotifStatus').textContent = 'เบราว์เซอร์นี้ไม่รองรับ Notification'; return; } Notification.requestPermission().then(perm=>{ $('reminderNotifStatus').textContent = perm === 'granted' ? '✓ เปิดสิทธิ์แจ้งเตือนแล้ว' : 'ยังไม่ได้เปิดสิทธิ์แจ้งเตือน'; }); });
-$('saveReminderBtn').addEventListener('click', ()=>{ const settings = { enabled: $('reminderEnabled').checked, daysBefore: Math.max(0, Math.min(15, parseInt($('reminderDaysBefore').value, 10) || 0)), note: $('reminderNote').value.trim(), dailyEnabled: $('reminderDailyEnabled').checked, dailyTime: /^\d{2}:\d{2}$/.test($('reminderDailyTime').value) ? $('reminderDailyTime').value : '20:00' }; saveReminderSettings(settings); $('reminderOverlay').style.display = 'none'; showToast('✓ ตั้งค่าการแจ้งเตือนแล้ว'); if (!checkMonthEndReminder()) checkDailyReminder(); });
+$('saveReminderBtn').addEventListener('click', ()=>{ const settings = { enabled: $('reminderEnabled').checked, daysBefore: Math.max(0, Math.min(15, parseInt($('reminderDaysBefore').value, 10) || 0)), note: $('reminderNote').value.trim() }; saveReminderSettings(settings); $('reminderOverlay').style.display = 'none'; showToast('✓ ตั้งค่าการแจ้งเตือนแล้ว'); checkMonthEndReminder(); });
 
-function reportMonthKey(date){
-  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
-}
-function renderReport(){
-  const content = $('reportContent');
-  if (!content || !wallet) return;
-  const now = new Date();
-  const months = [];
-  for (let offset = 11; offset >= 0; offset--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
-    const key = reportMonthKey(d);
-    const rows = transactions.filter(tx => (tx.date || '').slice(0,7) === key);
-    const income = rows.filter(tx => tx.type === 'income').reduce((sum,tx) => sum + parseMoneyInput(tx.amount), 0);
-    const expense = rows.filter(tx => tx.type === 'expense').reduce((sum,tx) => sum + parseMoneyInput(tx.amount), 0);
-    months.push({key, label:`${MONTH_NAMES[d.getMonth()].slice(0,3)} ${String(d.getFullYear()).slice(-2)}`, income, expense});
-  }
-  const maxValue = Math.max(1, ...months.flatMap(m => [m.income, m.expense]));
-  const bars = months.map(m => {
-    const incomeH = Math.max(2, Math.round((m.income / maxValue) * 100));
-    const expenseH = Math.max(2, Math.round((m.expense / maxValue) * 100));
-    return `<div style="flex:1;min-width:20px;display:flex;flex-direction:column;align-items:center;gap:4px;" title="${escapeHtml(m.label)} · รับ ${escapeHtml(fmtMoney(m.income))} · จ่าย ${escapeHtml(fmtMoney(m.expense))}">
-      <div style="display:flex;align-items:flex-end;gap:2px;height:88px;width:100%;justify-content:center;">
-        <div style="width:42%;height:${incomeH}%;background:#58d68d;border-radius:3px 3px 0 0;opacity:${m.income ? 1 : 0.2};"></div>
-        <div style="width:42%;height:${expenseH}%;background:#ff6b6b;border-radius:3px 3px 0 0;opacity:${m.expense ? 1 : 0.2};"></div>
-      </div>
-      <span style="font-size:9px;color:var(--text-dim);white-space:nowrap;">${escapeHtml(m.label)}</span>
-    </div>`;
-  }).join('');
-  const totalIncome = months.reduce((sum,m) => sum + m.income, 0);
-  const totalExpense = months.reduce((sum,m) => sum + m.expense, 0);
-  const current = months[11];
-  const currentKey = current.key;
-  const monthExpense = current.expense;
-  const monthIncome = current.income;
-  const today = todayStr();
-  const todayExpense = transactions.filter(tx => tx.type === 'expense' && tx.date === today).reduce((sum,tx) => sum + parseMoneyInput(tx.amount), 0);
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const dailyTarget = customDailyBudget !== null ? customDailyBudget : (monthlyBudget !== null ? monthlyBudget / daysInMonth : null);
-  const budgetLine = (label, spent, budget) => {
-    if (budget === null || budget === undefined) return `<div style="font-size:12px;color:var(--text-dim);margin-top:6px;">${label}: ยังไม่ได้ตั้งงบ</div>`;
-    const pct = budget > 0 ? (spent / budget) * 100 : 0;
-    const cls = pct > 100 ? 'var(--expense)' : pct >= 80 ? '#f39c12' : 'var(--income)';
-    return `<div style="margin-top:10px;">
-      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>${label}</span><span style="color:${cls};">${escapeHtml(fmtMoney(spent))} / ${escapeHtml(fmtMoney(budget))} (${Math.round(pct)}%)</span></div>
-      <div class="hp-bar-wrap" style="height:10px;margin-top:6px;"><div class="hp-bar-fill" style="width:${Math.min(100,Math.max(0,pct))}%;background:${cls};"></div></div>
-    </div>`;
-  };
-  const catTotals = {};
-  transactions.filter(tx => tx.type === 'expense' && (tx.date || '').slice(0,7) === currentKey)
-    .forEach(tx => { const key = tx.category || 'อื่นๆ'; catTotals[key] = (catTotals[key] || 0) + parseMoneyInput(tx.amount); });
-  const topCats = Object.entries(catTotals).sort((a,b) => b[1] - a[1]).slice(0,5);
-  const catHtml = topCats.length
-    ? topCats.map(([cat, amount]) => `<div class="budget-row" style="margin-bottom:6px;"><span>${escapeHtml(getCatDisplay(cat))}</span><b>${escapeHtml(fmtMoney(amount))}</b></div>`).join('')
-    : '<div class="empty-note" style="padding:8px 0;">ไม่มีรายจ่ายเดือนนี้</div>';
-  const balances = accountBalances();
-  const accountsHtml = (wallet.accounts || []).map(account => {
-    const balance = balances.get(account.id) || 0;
-    return `<div class="budget-row" style="margin-bottom:6px;"><span>${escapeHtml(account.name)} <span style="font-size:10px;color:var(--text-dim);">(${escapeHtml(account.currency)})</span></span><b style="color:${balance < 0 ? 'var(--expense)' : 'var(--income)'};">${escapeHtml(fmtMoney(balance))}</b></div>`;
-  }).join('');
-  content.innerHTML = `
-    <div class="card pixel-box" style="margin-bottom:12px;">
-      <div class="card-label">📊 รายรับ–รายจ่าย 12 เดือนล่าสุด</div>
-      <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">🟩 รายรับรวม ${escapeHtml(fmtMoney(totalIncome))} · 🟥 รายจ่ายรวม ${escapeHtml(fmtMoney(totalExpense))} · สุทธิ ${escapeHtml(fmtMoney(totalIncome - totalExpense))}</div>
-      <div style="display:flex;align-items:flex-end;gap:3px;height:118px;padding-top:4px;">${bars}</div>
-    </div>
-    <div class="card pixel-box" style="margin-bottom:12px;">
-      <div class="card-label">🎯 งบประมาณเดือนนี้ (${escapeHtml(current.label)})</div>
-      <div style="font-size:12px;color:var(--text-dim);">รับ ${escapeHtml(fmtMoney(monthIncome))} · จ่าย ${escapeHtml(fmtMoney(monthExpense))}</div>
-      ${budgetLine('งบรายเดือน', monthExpense, monthlyBudget)}
-      ${budgetLine('งบรายวัน (วันนี้)', todayExpense, dailyTarget)}
-    </div>
-    <div class="card pixel-box" style="margin-bottom:12px;">
-      <div class="card-label">🏆 หมวดหมู่รายจ่ายสูงสุดเดือนนี้</div>
-      ${catHtml}
-    </div>
-    <div class="card pixel-box">
-      <div class="card-label">💳 ยอดคงเหลือแต่ละบัญชี</div>
-      ${accountsHtml || '<div class="empty-note" style="padding:8px 0;">ไม่มีบัญชี</div>'}
-    </div>`;
-}
-$('reportBtn').addEventListener('click', () => {
-  renderReport();
-  $('reportOverlay').style.display = 'flex';
-  $('closeReport').focus();
-});
-$('closeReport').addEventListener('click', () => {
-  $('reportOverlay').style.display = 'none';
-  $('reportBtn').focus();
-});
-
-// ── Settings: base currency, accounts and OCR consent ─────────────────────
-function renderSettingsAccounts(){
-  const list = $('settingsAccountsList');
-  if (!list || !wallet) return;
-  const balances = accountBalances();
-  const icons = {cash:'💵', bank:'🏦', card:'💳', ewallet:'📱'};
-  list.replaceChildren();
-  wallet.accounts.forEach(account => {
-    const balance = balances.get(account.id) || 0;
-    const li = document.createElement('li');
-    li.className = 'tx-row';
-    const left = document.createElement('div');
-    left.className = 'tx-left';
-    const meta = document.createElement('div');
-    meta.className = 'tx-meta';
-    const title = document.createElement('div');
-    title.className = 'tx-cat';
-    title.textContent = `${icons[account.type] || '💼'} ${account.name}${account.id === wallet.defaultAccountId ? ' ⭐' : ''}`;
-    const sub = document.createElement('div');
-    sub.className = 'tx-note';
-    sub.textContent = `${ACCOUNT_TYPES[account.type] || 'เงินสด'} · ${account.currency} · ${fmtMoney(balance)}`;
-    meta.append(title, sub);
-    left.append(meta);
-    const right = document.createElement('div');
-    right.className = 'tx-right';
-    if (account.id !== wallet.defaultAccountId) {
-      const defaultBtn = document.createElement('button');
-      defaultBtn.type = 'button';
-      defaultBtn.className = 'icon-btn';
-      defaultBtn.textContent = 'ตั้งหลัก';
-      defaultBtn.addEventListener('click', async () => {
-        if (!await changeWallet(next => {
-          if (!next.accounts.some(item => item.id === account.id)) return false;
-          next.defaultAccountId = account.id;
-        })) return;
-        render();
-        showToast('ตั้งบัญชีเริ่มต้นแล้ว');
-      });
-      right.append(defaultBtn);
-    }
-    const deleteBtn = document.createElement('button');
-    deleteBtn.type = 'button';
-    deleteBtn.className = 'icon-btn';
-    deleteBtn.style.color = 'var(--expense)';
-    deleteBtn.textContent = 'ลบ';
-    deleteBtn.disabled = wallet.accounts.length <= 1;
-    deleteBtn.addEventListener('click', () => {
-      const current = wallet;
-      const fallback = current.accounts.find(item => item.id !== account.id);
-      if (!fallback) return;
-      customConfirm(`ลบบัญชี "${account.name}"? รายการที่ผูกกับบัญชีนี้จะถูกย้ายไป "${fallback.name}"`, async yes => {
-        if (!yes || !await changeWallet(next => {
-          if (next.accounts.length <= 1 || !next.accounts.some(item => item.id === account.id)) return false;
-          next.accounts = next.accounts.filter(item => item.id !== account.id);
-          for (const tx of next.transactions) { if (tx.accountId === account.id) tx.accountId = fallback.id; }
-          for (const entry of next.trash || []) { if (entry.row.accountId === account.id) entry.row.accountId = fallback.id; }
-          if (next.defaultAccountId === account.id) next.defaultAccountId = fallback.id;
-        })) return;
-        render();
-        showToast('ลบบัญชีและย้ายรายการแล้ว');
-      });
-    });
-    right.append(deleteBtn);
-    li.append(left, right);
-    list.append(li);
-  });
-}
-function renderSettings(){
-  if (!wallet) return;
-  $('currencySelect').value = activeCurrency;
-  renderSettingsAccounts();
-}
-function openSettings(){
-  const s = ocrSettings();
-  $('currencySelect').value = activeCurrency;
-  $('ocrKeyInput').value = s.key;
-  $('ocrConsent').checked = s.consent;
-  $('accNameInput').value = '';
-  $('accBalanceInput').value = '';
-  $('accCurrencyInput').value = activeCurrency;
-  renderSettings();
-  $('settingsOverlay').style.display = 'flex';
-  $('closeSettings').focus();
-}
-$('settingsBtn').addEventListener('click', openSettings);
-$('closeSettings').addEventListener('click', () => {
-  $('settingsOverlay').style.display = 'none';
-  $('settingsBtn').focus();
-});
-$('saveCurrencyBtn').addEventListener('click', async () => {
-  const currency = $('currencySelect').value;
-  if (!CURRENCY_SYMBOLS[currency]) return;
-  if (wallet.currency === currency) { showToast('สกุลเงินหลักเป็นแบบนี้อยู่แล้ว'); return; }
-  const changed = await changeWallet(next => {
-    if (next.currency === currency) return false;
-    next.currency = currency;
-  });
-  if (!changed) return;
-  render();
-  showToast(`เปลี่ยนสกุลเงินหลักเป็น ${currency} แล้ว`);
-});
-$('addAccountBtn').addEventListener('click', async () => {
-  const name = $('accNameInput').value.trim();
-  if (!name) { customAlert('กรุณากรอกชื่อบัญชี'); return; }
-  const type = Object.hasOwn(ACCOUNT_TYPES, $('accTypeInput').value) ? $('accTypeInput').value : 'cash';
-  const currency = CURRENCY_SYMBOLS[$('accCurrencyInput').value] ? $('accCurrencyInput').value : activeCurrency;
-  const rawBalance = $('accBalanceInput').value.trim();
-  const initialBalance = rawBalance === '' ? 0 : Number(rawBalance.replace(/,/g,''));
-  if (!Number.isFinite(initialBalance)) { customAlert('กรุณากรอกยอดเริ่มต้นเป็นตัวเลข'); return; }
-  const account = { id:`acc-${crypto.randomUUID()}`, name:name.slice(0,60), type, currency, initialBalance };
-  if (!await changeWallet(next => { next.accounts.push(account); })) return;
-  $('accNameInput').value = '';
-  $('accBalanceInput').value = '';
-  render();
-  showToast('เพิ่มบัญชีแล้ว');
-});
-$('saveOcrBtn').addEventListener('click', () => {
-  const key = $('ocrKeyInput').value.trim();
-  const consent = $('ocrConsent').checked;
-  if (consent && !key) { customAlert('กรุณาใส่ OCR.space API Key ก่อนเปิดยินยอมส่งรูปสลิป'); return; }
-  if (key) localStorage.setItem(OCR_KEY_STORAGE, key); else localStorage.removeItem(OCR_KEY_STORAGE);
-  localStorage.setItem(OCR_CONSENT_STORAGE, consent ? '1' : '0');
-  showToast(consent ? '✓ บันทึกคีย์ OCR และความยินยอมแล้ว' : '✓ บันทึกการตั้งค่า OCR แล้ว (ยังไม่ส่งรูปออกนอกเครื่อง)');
-});
-
-// ── PromptPay QR (EMVCo TLV + CRC16-CCITT, generated fully offline) ─────────
-function tlvField(tag, value){
-  const text = String(value);
-  return tag + String(text.length).padStart(2,'0') + text;
-}
-function crc16ccitt(text){
-  let crc = 0xFFFF;
-  const str = String(text);
-  for (let i = 0; i < str.length; i++) {
-    crc ^= str.charCodeAt(i) << 8;
-    for (let bit = 0; bit < 8; bit++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
-  }
-  return crc.toString(16).toUpperCase().padStart(4,'0');
-}
-function normalizePromptPayId(value){
-  return String(value || '').replace(/[\s-]/g,'').replace(/[๐-๙]/g, digit => String(digit.charCodeAt(0) - 0x0e50));
-}
-function buildPromptPayPayload(rawId, amount){
-  const id = normalizePromptPayId(rawId);
-  let merchant;
-  if (/^0\d{9}$/.test(id)) merchant = tlvField('01','0066' + id.slice(1));
-  else if (/^\d{13}$/.test(id)) merchant = tlvField('02',id);
-  else if (/^\d{15}$/.test(id)) merchant = tlvField('03',id);
-  else throw new Error('invalid-id');
-  let amountValue = null;
-  if (amount !== null && amount !== undefined && String(amount).trim() !== '') {
-    amountValue = walletMoney(amount);
-    if (amountValue === null) throw new Error('invalid-amount');
-  }
-  const body = tlvField('00','01') +
-    tlvField('01', amountValue === null ? '12' : '11') +
-    tlvField('29', tlvField('00','A000000677010111') + merchant) +
-    tlvField('53','764') +
-    (amountValue === null ? '' : tlvField('54', amountValue.toFixed(2))) +
-    tlvField('58','TH') + '6304';
-  return body + crc16ccitt(body);
-}
-function renderPromptPay(){
-  $('promptPayIdInput').value = readLocal('wallet-promptpay-id') || '';
-  $('promptPayAmountInput').value = '';
-  $('promptPayStatus').style.display = 'none';
-  $('promptPayStatus').textContent = '';
-  $('promptPayQrBox').style.display = 'none';
-  $('promptPayQrBox').innerHTML = '';
-  $('promptPayPayload').style.display = 'none';
-  $('promptPayPayload').textContent = '';
-}
-$('promptPayBtn').addEventListener('click', () => {
-  renderPromptPay();
-  $('promptPayOverlay').style.display = 'flex';
-  $('promptPayIdInput').focus();
-});
-$('closePromptPay').addEventListener('click', () => {
-  $('promptPayOverlay').style.display = 'none';
-  $('promptPayBtn').focus();
-});
-$('generatePromptPayBtn').addEventListener('click', () => {
-  const status = $('promptPayStatus');
-  const box = $('promptPayQrBox');
-  const payloadBox = $('promptPayPayload');
-  status.style.display = 'block';
-  try {
-    const payload = buildPromptPayPayload($('promptPayIdInput').value, $('promptPayAmountInput').value);
-    if (typeof qrcode !== 'function') throw new Error('qr-unavailable');
-    const qr = qrcode(0, 'M');
-    qr.addData(payload);
-    qr.make();
-    box.innerHTML = qr.createSvgTag({cellSize:6, margin:4, scalable:true, alt:'PromptPay QR', title:'PromptPay QR'});
-    box.style.display = 'block';
-    payloadBox.textContent = 'EMVCo payload: ' + payload;
-    payloadBox.style.display = 'block';
-    localStorage.setItem('wallet-promptpay-id', normalizePromptPayId($('promptPayIdInput').value));
-    status.textContent = '✓ สร้าง QR แล้ว — ตรวจสอบชื่อบัญชี/ยอดเงินก่อนบันทึก';
-    status.style.color = 'var(--income)';
-  } catch (error) {
-    box.style.display = 'none';
-    box.innerHTML = '';
-    payloadBox.style.display = 'none';
-    const message = error.message === 'invalid-id'
-      ? 'หมายเลขไม่ถูกต้อง: ใช้เบอร์ 10 หลัก (ขึ้นต้น 0), เลขบัตรประชาชน 13 หลัก หรือ e-Wallet 15 หลัก'
-      : error.message === 'invalid-amount' ? 'จำนวนเงินไม่ถูกต้อง'
-      : error.message === 'qr-unavailable' ? 'ตัวสร้าง QR โหลดไม่สำเร็จ กรุณาโหลดแอปใหม่อีกครั้ง'
-      : 'สร้าง QR ไม่สำเร็จ กรุณาตรวจสอบข้อมูลอีกครั้ง';
-    status.textContent = message;
-    status.style.color = 'var(--expense)';
-  }
-});
-
-// ── PWA shortcuts & share target (shared slips arrive through sw.js) ────────
-async function readShareTargetCache(){
-  try {
-    let base = new URL('./', location.href).href;
-    if ('serviceWorker' in navigator) {
-      const registration = await Promise.race([
-        navigator.serviceWorker.ready,
-        new Promise(resolve => setTimeout(() => resolve(null), 2500))
-      ]);
-      if (registration?.scope) base = registration.scope;
-    }
-    const cache = await caches.open('wallet-share-v1');
-    const metaRes = await cache.match(new URL('./__shared_meta__', base).href);
-    const fileRes = await cache.match(new URL('./__shared_file__', base).href);
-    let meta = null;
-    if (metaRes) { try { meta = await metaRes.json(); } catch {} }
-    let file = null;
-    if (fileRes) {
-      const blob = await fileRes.blob();
-      let filename = 'shared-slip.jpg';
-      try { filename = decodeURIComponent(fileRes.headers.get('X-File-Name') || 'shared-slip.jpg'); } catch {}
-      file = new File([blob], filename, {type: blob.type || fileRes.headers.get('Content-Type') || 'image/jpeg'});
-    }
-    await caches.delete('wallet-share-v1');
-    return {meta, file};
-  } catch {
-    return {meta:null, file:null};
-  }
-}
-async function checkAppShortcuts() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const action = urlParams.get('action');
-  if (action === 'share' || action === 'shared') {
-    const {meta, file} = await readShareTargetCache();
-    const title = String(meta?.title || urlParams.get('title') || '').trim();
-    const text = String(meta?.text || urlParams.get('text') || '').trim();
-    const sharedUrl = String(meta?.url || urlParams.get('url') || '').trim();
-    const note = [title, text, sharedUrl].filter(Boolean).join('\n').slice(0,500);
-    setTimeout(() => {
-      openSheet(null);
-      if (note) $('noteInput').value = note;
-      if (file) handleSlipFile(file);
-    }, 300);
-  } else if (action === 'add') {
-    setTimeout(() => openSheet(null), 300);
-  } else if (action === 'scan') {
-    setTimeout(() => { openSheet(null); setTimeout(() => $('slipInput').click(), 400); }, 300);
-  }
-  try { window.history.replaceState({}, document.title, window.location.pathname); } catch {}
-}
+function checkAppShortcuts() { const urlParams = new URLSearchParams(window.location.search); const action = urlParams.get('action'); if (action === 'add') { setTimeout(() => openSheet(null), 300); } else if (action === 'scan') { setTimeout(() => { openSheet(null); setTimeout(() => $('slipInput').click(), 400); }, 300); } window.history.replaceState({}, document.title, window.location.pathname); }
 
 let walletStarting = false;
-let dailyReminderTimer = null;
 async function startAppData(){
   if (walletStarting || wallet) return;
   walletStarting = true;
@@ -4555,11 +3125,8 @@ async function startAppData(){
   }
   await removeExpiredTrash();
   render();
-  if (!checkMonthEndReminder()) checkDailyReminder();
-  if (!dailyReminderTimer) dailyReminderTimer = setInterval(() => {
-    if (wallet && !intentionalWipe) checkDailyReminder();
-  }, 60000);
-  await checkAppShortcuts();
+  checkMonthEndReminder();
+  checkAppShortcuts();
   await safeInitialCloudCheck();
 }
 
