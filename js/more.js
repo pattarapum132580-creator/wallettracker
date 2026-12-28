@@ -44,17 +44,21 @@
   }
   function renderGoals() {
     const s = S(), sum = goalsSummary();
-    return '<div class="page-title">อยากได้ชิ้นนี้</div><div class="page-sub">ใส่ของที่อยากได้ แล้วดูว่าจะได้วันไหน</div>' +
-      '<div class="card mt12">' +
-        '<div class="card-title"><span>ภาพรวมเป้าหมาย</span><small>' + s.goals.length + ' รายการ</small></div>' +
-        '<div class="slider-head" style="margin-top:0"><span class="muted tiny">ออมแล้ว</span><span class="slider-val" style="font-size:24px">฿' + fmt(sum.saved) + ' <span style="font-size:12px;color:var(--ink2);font-family:var(--font-body);font-weight:600">/ ฿' + fmt(sum.total) + '</span></span></div>' +
-        '<div class="progress"><i style="width:' + sum.pct + '%"></i></div>' +
-        '<label class="field mt12"><span>💸 ออมได้เดือนละเท่าไหร่? (ใช้คำนวณวันที่จะได้ของ)</span><div class="input-row"><input class="input num" type="number" inputmode="decimal" min="0" step="100" id="goalRate" value="' + (s.savingPerMonth || '') + '" placeholder="เช่น 500"><span class="unit">฿ / เดือน</span></div></label>' +
-        '<div class="about-note" style="margin-top:0">ถ้าไม่แน่ใจ ให้ดูเงินเหลือจากหน้า “เดือนนี้” แล้วแบ่งมาออมเป็นจำนวนที่ทำได้จริงทุกเดือน</div>' +
+    const openN = s.goals.filter(g => g.saved < g.price).length;
+    return '<div class="hero card page-hero">' +
+      '<div class="hero-top"><div class="grow"><div class="hero-label">ออมแล้วในเป้าหมาย</div><div class="big-num"><span class="cur">฿</span>' + fmt(sum.saved) + '</div><div class="big-sub">จาก ฿' + fmt(sum.total) + ' • ' + s.goals.length + ' รายการ</div></div>' + KRUI.heroArt('goal') + '</div>' +
+      '<div class="meter"><div class="meter-fill ok" style="width:' + sum.pct + '%"></div></div>' +
+      '<div class="meter-labels"><span>ความคืบหน้ารวม ' + sum.pct + '%</span><span>ยังไม่ครบ ' + openN + ' รายการ</span></div>' +
+      '</div>' +
+      '<div class="card plain">' +
+        '<div class="card-title"><span>ออมได้เดือนละเท่าไหร่?</span><small>ใช้คำนวณวันที่จะได้ของ</small></div>' +
+        '<label class="field" style="margin-bottom:0"><span>💸 เงินออมต่อเดือน</span><div class="input-row"><input class="input num" type="number" inputmode="decimal" min="0" step="100" id="goalRate" value="' + (s.savingPerMonth || '') + '" placeholder="เช่น 500"><span class="unit">฿ / เดือน</span></div></label>' +
+        '<div class="about-note">ถ้าไม่แน่ใจ ให้ดูเงินเหลือจากหน้า “เดือนนี้” แล้วแบ่งมาออมเป็นจำนวนที่ทำได้จริงทุกเดือน</div>' +
       '</div>' +
       '<button type="button" class="btn primary block mb8" id="goalAdd">+ เพิ่มเป้าหมายใหม่</button>' +
       '<div id="goalList">' + goalListHtml() + '</div>' +
-      '<div class="banner">🎯 เป้าหมายเป็นแค่การบันทึกเงินที่ตั้งใจออมไว้ ไม่ได้หักจากยอดเงินในหน้า “เดือนนี้” — กด “+ ออมเพิ่ม” เมื่อเก็บเงินได้จริง</div>';
+      '<div class="banner">🎯 เป้าหมายเป็นแค่การบันทึกเงินที่ตั้งใจออมไว้ ไม่ได้หักจากยอดเงินในหน้า “เดือนนี้” — กด “ออมเพิ่ม” เมื่อเก็บเงินได้จริง</div>' +
+      KRUI.strip(['debt', 'wdebt', 'thour', 'tfuel', 'tyear'], { title: 'วางแผนก่อนซื้อ', all: true });
   }
   function bindGoalList(root) {
     const box = root.querySelector('#goalList'); if (!box) return;
@@ -146,26 +150,37 @@
   window.KRPages.ongoals = mountGoals;
 
   /* ================= Tools hub ================= */
-  function openToolSheet(id) {
-    const tool = KRTools.LIST.find(t => t.id === id); if (!tool) return;
-    KRUI.openSheet(tool.icon + ' ' + tool.name, '<div id="toolBody"><div class="empty">กำลังโหลด...</div></div>', body => {
-      KRTools.open(id, body.querySelector('#toolBody'));
-    }, () => { if (KRUI.page === 'tools') KRUI.render(); });
+  const GROUPS = {
+    student: { label: 'สายเรียน', icon: '🎓', ids: ['dorm', 'gpa', 'debt', 'sabs', 'sdrop', 'sinc', 'sterm', 'smove'], tip: 'ค่าหอ เกรด ขาดเรียน ดรอป รอบเงินเข้า ก้อนใหญ่เทอมนี้ และย้ายเข้าหอ' },
+    work: { label: 'สายทำงาน', icon: '💼', ids: ['tax', 'wdebt', 'thour', 'tquit', 'tyear', 'tjob', 'tfam', 'ttrip', 'tfuel', 'tgo'], tip: 'เงินเดือน หนี้บัตร แลกชั่วโมง ลาออก บิลรายปี เทียบงาน ให้ที่บ้าน ค่าเดินทาง และขับรถเอง' }
+  };
+  function toolCardHtml(t) {
+    return '<button type="button" class="tool-card" data-tool="' + t.id + '"><div class="tool-ico g-' + t.group + '">' + t.icon + '</div><div class="tool-name">' + esc(t.name) + '</div><div class="tool-desc">' + esc(t.desc) + '</div><div class="tool-save"><span data-sum="' + t.id + '">' + esc(KRTools.summary(t.id)) + '</span> ›</div></button>';
   }
   function renderTools() {
-    return '<div class="page-title">เครื่องมือ</div><div class="page-sub">คำนวณเร็วๆ ก่อนตัดสินใจ — บันทึกผลไว้ในเครื่องอัตโนมัติ</div>' +
-      '<div class="tools-grid mt12">' + KRTools.LIST.map(t =>
-        '<button type="button" class="tool-card" data-tool="' + t.id + '"><div class="tool-ico">' + t.icon + '</div><div class="tool-name">' + esc(t.name) + '</div><div class="tool-desc">' + esc(t.desc) + '</div><div class="tool-save">' + esc(KRTools.summary(t.id)) + ' ›</div></button>').join('') +
-      '</div>' +
-      '<div class="card plain mt16"><div class="card-title"><span>💡 ใช้ยังไงให้รอด</span></div><ul class="tips">' +
-        '<li><span>🏠</span><span>ก่อนเซ็นสัญญาหอ ลองใส่ค่าหอทั้งสองห้องในเครื่องมือ <b>ค่าหอ</b> เพื่อดูว่าหารแล้วถูกกว่ากันจริงไหม</span></li>' +
-        '<li><span>🎓</span><span>เครื่องมือ <b>เกรด</b> ช่วยเช็กว่าต้องได้เกรดอะไรในวิชาที่เหลือถึงจะถึงเป้า GPA</span></li>' +
-        '<li><span>💳</span><span>ก่อนผ่อนของ ดู <b>ดอกเบี้ยรวม</b> ในเครื่องมือผ่อนของก่อนตัดสินใจ</span></li>' +
+    const mode = S().mode === 'work' ? 'work' : 'student';
+    const grp = GROUPS[mode];
+    const tools = grp.ids.map(id => KRTools.LIST.find(t => t.id === id)).filter(Boolean);
+    const other = mode === 'student' ? 'work' : 'student';
+    return '<button type="button" class="back-chip" data-goto="month">‹ เดือนนี้</button>' +
+      '<div class="page-title">เครื่องมือ</div><div class="page-sub">คำนวณเร็วๆ ก่อนตัดสินใจ — บันทึกผลไว้ในเครื่องอัตโนมัติ</div>' +
+      '<div class="seg mode-seg mt12" id="modeSeg" role="tablist"><button type="button" data-mode="student" class="' + (mode === 'student' ? 'on' : '') + '">🎓 สายเรียน</button><button type="button" data-mode="work" class="' + (mode === 'work' ? 'on' : '') + '">💼 สายทำงาน</button></div>' +
+      '<div class="group-note">' + grp.icon + ' ' + grp.tip + '</div>' +
+      '<div class="tools-grid">' + tools.map(toolCardHtml).join('') + '</div>' +
+      '<button type="button" class="card plain strip-link mt12" data-goto="ledger"><span class="sl-ico">🧾</span><span class="sl-main"><b>บัญชีรับจ่าย</b><small>จดรายการ แก้ไข ลบ และดูหมวดที่จ่ายเยอะสุด</small></span><span class="sl-arrow">›</span></button>' +
+      '<button type="button" class="btn ghost block mt8" id="modeOther">' + (other === 'work' ? '💼 ดูเครื่องมือสายทำงาน' : '🎓 ดูเครื่องมือสายเรียน') + '</button>' +
+      '<div class="card plain mt12"><div class="card-title"><span>💡 ใช้ยังไงให้รอด</span></div><ul class="tips">' +
+        '<li><span>🏠</span><span>ก่อนเซ็นสัญญาหอ ลองใส่ค่าหอทั้งสองห้องในหน้า <b>ค่าหอ</b> เพื่อดูว่าหารแล้วถูกกว่ากันจริงไหม</span></li>' +
+        '<li><span>🎓</span><span>หน้า <b>เกรด</b> ช่วยคำนวณ GPA และเช็กโควตาขาดเรียนได้ในที่เดียว</span></li>' +
+        '<li><span>💳</span><span>ก่อนผ่อนของหรือใช้บัตร ดู <b>ดอกเบี้ยรวม</b> ในเครื่องมือหนี้ก่อนตัดสินใจ</span></li>' +
       '</ul></div>' +
       '<div class="banner">ข้อมูลทุกเครื่องมือคำนวณและเก็บไว้ในเครื่องนี้เท่านั้น ไม่มีการส่งออกไปที่ไหน</div>';
   }
   function mountTools(root) {
-    root.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => openToolSheet(b.dataset.tool)));
+    const setMode = m => { S().mode = m === 'work' ? 'work' : 'student'; K.save(); KRUI.go('tools'); };
+    root.querySelectorAll('#modeSeg [data-mode]').forEach(b => b.addEventListener('click', () => { if (b.dataset.mode !== S().mode) setMode(b.dataset.mode); }));
+    const otherBtn = root.querySelector('#modeOther'); if (otherBtn) otherBtn.addEventListener('click', () => setMode(S().mode === 'work' ? 'student' : 'work'));
+    root.querySelectorAll('.tool-card[data-tool]').forEach(b => b.addEventListener('click', () => KRUI.openTool(b.dataset.tool)));
   }
   window.KRPages.tools = renderTools;
   window.KRPages.ontools = mountTools;

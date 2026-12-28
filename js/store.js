@@ -61,6 +61,9 @@
   }
   function thDateShort(dateStr) { const d = parseISO(dateStr); return d.getDate() + ' ' + TH_MONTHS[d.getMonth()]; }
 
+  function defaultCutoffs() {
+    return { A: 80, 'A-': 75, 'B+': 75, B: 70, 'B-': 65, 'C+': 65, C: 60, 'C-': 55, 'D+': 55, D: 50, F: 0 };
+  }
   function defaultTools() {
     return {
       dorm: {
@@ -69,7 +72,7 @@
         b: { name: 'ห้อง B', rent: 5200, elec: 250, water: 120, net: 0, common: 100, people: 1 }
       },
       gpa: {
-        target: 3.2,
+        target: 3.2, cutoffsMode: 'plain', cutoffs: defaultCutoffs(),
         subjects: [
           { id: uid(), name: 'วิชาเอก', cr: 3, grade: 'A' },
           { id: uid(), name: 'วิชาทั่วไป', cr: 3, grade: 'B+' },
@@ -77,33 +80,56 @@
         ]
       },
       debt: { principal: 12000, rate: 0, months: 12 },
-      tax: { salary: 18000, otHours: 0, otRate: 100, other: 0 }
+      tax: { salary: 18000, otHours: 0, otRate: 100, other: 0 },
+      /* ---- work-mode tools ---- */
+      wdebt: { balance: 30000, rate: 18, minPct: 5, minFixed: 500, extra: 0 },
+      thour: { price: 590, hourly: 60 },
+      tquit: { salary: 18000, savings: 30000, expense: 9000, months: 3 },
+      tyear: { monthly: 1200, yearly: 12000, saving: 1500 },
+      tjob: { sa: 18000, ba: 1, oa: 1500, ca: 1500, sb: 20000, bb: 0.5, ob: 500, cb: 2500 },
+      tfam: { salary: 18000, pct: 20, expense: 9000 },
+      ttrip: { days: 5, weeks: 4, trip: 35, extra: 0, pass: 1500 },
+      tfuel: { km: 200, eff: 15, fuel: 38, other: 800, transit: 1200 },
+      tgo: { dist: 10, days: 20, bus: 15, train: 35, taxi: 120, car: 3.5 },
+      /* ---- student tools ---- */
+      sabs: { total: 45, maxPct: 20, absent: 3 },
+      sdrop: { gpa: 2.8, done: 30, dropCr: 3, dropGrade: 1.5, target: 3.0 },
+      sinc: { amount: 3000, balance: 4000, daily: 250, date: addDays(todayISO(), 14) },
+      sterm: { months: 4, tuition: 15000, rent: 4500, food: 4500, other: 1500, saved: 5000 },
+      smove: { rent: 4500, depositMonths: 2, setup: 4000, utils: 800, transport: 800, current: 2500, budget: 12000, savings: 20000 }
     };
   }
+  function defaultProfile() { return { gender: 'girl', outfit: 'uni', hair: 'L' }; }
   function defaultState() {
     return {
       version: 1, theme: 'clay', startingBalance: 0, nextIncomeDate: addDays(todayISO(), 14),
-      nextIncomeAmount: 0, dailyBudget: null, savingPerMonth: 0, name: '',
-      tx: [], goals: [], tools: defaultTools(), createdAt: Date.now()
+      nextIncomeAmount: 0, dailyBudget: null, savingPerMonth: 0, name: '', mode: 'student',
+      profile: defaultProfile(), tx: [], goals: [], tools: defaultTools(), createdAt: Date.now()
     };
   }
-  function normalizeToolNum(o, d) {
-    o = o && typeof o === 'object' ? o : {};
-    const out = {};
-    for (const k of Object.keys(d)) {
-      if (k === 'subjects') out[k] = Array.isArray(o[k]) ? o[k].filter(s => s && typeof s === 'object').map(s => ({ id: String(s.id || uid()), name: String(s.name || 'วิชา'), cr: Math.min(12, Math.max(0, parseNum(s.cr))), grade: String(s.grade || 'A') })) : d[k];
-      else if (typeof d[k] === 'object' && d[k] !== null) out[k] = Object.assign({}, d[k], o[k] || {});
-      else if (typeof d[k] === 'number') out[k] = parseNum(o[k] != null ? o[k] : d[k]);
-      else out[k] = o[k] != null ? o[k] : d[k];
+  function mergeDefaults(def, raw) {
+    const out = {}; raw = raw && typeof raw === 'object' ? raw : {};
+    for (const k of Object.keys(def)) {
+      const dv = def[k];
+      if (Array.isArray(dv)) out[k] = dv;
+      else if (dv && typeof dv === 'object') out[k] = mergeDefaults(dv, raw[k]);
+      else if (typeof dv === 'number') out[k] = Math.max(0, parseNum(raw[k] != null ? raw[k] : dv));
+      else out[k] = raw[k] != null ? String(raw[k]) : dv;
     }
     return out;
   }
+  const OUTFIT_IDS = ['uni', 'dorm', 'shop', 'hood', 'cafe', 'ball', 'scot', 'club', 'coat'];
   function normalize(raw) {
     const d = defaultState();
-    if (!raw || typeof raw !== 'object') return d;
+    if (!raw || typeof raw !== 'object') { d.tools.sinc.date = d.nextIncomeDate; return d; }
     const s = Object.assign(d, raw);
     s.version = 1;
     s.theme = THEMES.includes(raw.theme) ? raw.theme : 'clay';
+    s.mode = raw.mode === 'work' ? 'work' : 'student';
+    const rp = raw.profile && typeof raw.profile === 'object' ? raw.profile : {};
+    const gender = rp.gender === 'boy' ? 'boy' : 'girl';
+    const hairList = gender === 'boy' ? ['W', 'H', 'N', 'T'] : ['L', 'P', 'O', 'E'];
+    s.profile = { gender, outfit: OUTFIT_IDS.includes(rp.outfit) ? rp.outfit : 'uni', hair: hairList.includes(rp.hair) ? rp.hair : hairList[0] };
     s.name = String(raw.name || '').slice(0, 40);
     s.startingBalance = round2(parseNum(raw.startingBalance));
     s.nextIncomeAmount = Math.max(0, round2(parseNum(raw.nextIncomeAmount)));
@@ -124,16 +150,26 @@
     }));
     const dt = defaultTools();
     const t = raw.tools && typeof raw.tools === 'object' ? raw.tools : {};
-    s.tools = {
-      dorm: Object.assign(dt.dorm, { active: t.dorm && t.dorm.active === 'b' ? 'b' : 'a' }, { a: Object.assign({}, dt.dorm.a, (t.dorm && t.dorm.a) || {}), b: Object.assign({}, dt.dorm.b, (t.dorm && t.dorm.b) || {}) }),
-      gpa: normalizeToolNum(t.gpa, dt.gpa), debt: normalizeToolNum(t.debt, dt.debt), tax: normalizeToolNum(t.tax, dt.tax)
-    };
+    s.tools = mergeDefaults(dt, t);
+    const rawGpa = t.gpa && typeof t.gpa === 'object' ? t.gpa : {};
+    s.tools.gpa.subjects = Array.isArray(rawGpa.subjects) ? rawGpa.subjects.filter(x => x && typeof x === 'object').map(x => ({
+      id: String(x.id || uid()), name: String(x.name || 'วิชา').slice(0, 40),
+      cr: Math.min(12, Math.max(0, parseNum(x.cr))), grade: String(x.grade || 'A').slice(0, 2)
+    })) : dt.gpa.subjects;
+    s.tools.gpa.cutoffsMode = rawGpa.cutoffsMode === 'minus' ? 'minus' : 'plain';
+    s.tools.gpa.target = Math.min(4, s.tools.gpa.target);
+    for (const k of Object.keys(s.tools.gpa.cutoffs)) s.tools.gpa.cutoffs[k] = Math.min(100, s.tools.gpa.cutoffs[k]);
+    s.tools.gpa.target = Math.min(4, s.tools.gpa.target);
+    s.tools.dorm.active = t.dorm && t.dorm.active === 'b' ? 'b' : 'a';
     for (const r of ['a', 'b']) {
       const room = s.tools.dorm[r];
       room.name = String(room.name || (r === 'a' ? 'ห้อง A' : 'ห้อง B')).slice(0, 30);
-      for (const k of ['rent', 'elec', 'water', 'net', 'common']) room[k] = Math.max(0, parseNum(room[k]));
-      room.people = Math.min(10, Math.max(1, Math.round(parseNum(room.people)) || 1));
+      room.people = Math.min(10, Math.max(1, Math.round(room.people) || 1));
     }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s.tools.sinc.date || '')) s.tools.sinc.date = s.nextIncomeDate;
+    s.tools.sdrop.gpa = Math.min(4, s.tools.sdrop.gpa);
+    s.tools.sdrop.dropGrade = Math.min(4, s.tools.sdrop.dropGrade);
+    s.tools.sdrop.target = Math.min(4, s.tools.sdrop.target);
     return s;
   }
 
@@ -275,7 +311,7 @@
     if (hadTx && added > 0) state.startingBalance = round2(state.startingBalance - netAdded);
     save(); return { replaced: false, count: added, goals: gadded };
   }
-  function clearAll() { state = defaultState(); save(); }
+  function clearAll() { state = normalize(null); save(); }
 
   window.KR = {
     KEY, THEMES, CATS, GOAL_EMOJI, get state() { return state; }, save, replaceState, clearAll,

@@ -4,7 +4,7 @@
   const K = window.KR, S = () => K.state;
   const $ = id => document.getElementById(id);
   const esc = K.escapeHtml;
-  const PAGES = ['month', 'ledger', 'goals', 'tools'];
+  const PAGES = ['month', 'dorm', 'grade', 'goals', 'ledger', 'tools'];
   const THEME_NAMES = { clay: 'คลาสสิก', glass: 'กระจก', lux: 'หรูหรา', game: 'เกม', note: 'สมุดโน้ต' };
   const THEME_ICON = { clay: '🧸', glass: '🫧', lux: '👑', game: '👾', note: '📒' };
   const THEME_COLOR = { clay: '#fff3da', glass: '#141a3a', lux: '#0f0e0c', game: '#101225', note: '#f7f0df' };
@@ -48,31 +48,70 @@
         body.querySelector('#cfYes').addEventListener('click', () => { closeSheet(); onYes(); });
       });
   }
-  window.KRUI = { $, toast, openSheet, closeSheet, confirmSheet, get page() { return page; }, render: () => render(), applyTheme };
+  window.KRUI = { $, toast, openSheet, closeSheet, confirmSheet, get page() { return page; }, render: o => render(o), applyTheme, go: p => go(p), openTool: id => openToolSheet(id), refreshToolSummaries: () => refreshToolSummaries(), heroArt: (k, c) => heroArt(k, c), strip: (ids, o) => stripHtml(ids, o) };
 
-  /* ---------- mascot (original SVG) ---------- */
-  function mascotSvg() {
-    return '<svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs>' +
-      '<linearGradient id="mg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a8a"/><stop offset=".55" stop-color="#f2545b"/><stop offset="1" stop-color="#c92a3e"/></linearGradient>' +
-      '<linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#f0a51e"/></linearGradient>' +
-      '<radialGradient id="mg3" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
-      '</defs>' +
-      '<ellipse cx="60" cy="108" rx="36" ry="6" fill="rgba(90,40,20,.18)"/>' +
-      '<path d="M18 56 Q18 30 44 30 H76 Q102 30 102 56 V82 Q102 104 78 104 H42 Q18 104 18 82 Z" fill="url(#mg1)"/>' +
-      '<path d="M18 56 Q18 30 44 30 H76 Q102 30 102 56 V82 Q102 104 78 104 H42 Q18 104 18 82 Z" fill="url(#mg3)"/>' +
-      '<ellipse cx="60" cy="38" rx="17" ry="12" fill="url(#mg2)"/>' +
-      '<circle cx="60" cy="39" r="4.2" fill="#c97f10"/><circle cx="58.6" cy="37.6" r="1.4" fill="#fff6c9"/>' +
-      '<circle cx="43" cy="68" r="9.5" fill="#fff"/><circle cx="77" cy="68" r="9.5" fill="#fff"/>' +
-      '<circle cx="44.5" cy="69" r="4.6" fill="#3b1b14"/><circle cx="75.5" cy="69" r="4.6" fill="#3b1b14"/>' +
-      '<circle cx="46.2" cy="67.2" r="1.6" fill="#fff"/><circle cx="77.2" cy="67.2" r="1.6" fill="#fff"/>' +
-      '<ellipse cx="31" cy="80" rx="6" ry="3.6" fill="#ff8fa3" opacity=".75"/><ellipse cx="89" cy="80" rx="6" ry="3.6" fill="#ff8fa3" opacity=".75"/>' +
-      '<path d="M52 80 Q60 88 68 80" fill="none" stroke="#5a1a1c" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle cx="99" cy="95" r="15" fill="url(#mg2)" stroke="#fff8dc" stroke-width="2.5"/>' +
-      '<text x="99" y="100.5" text-anchor="middle" font-size="17" font-weight="900" fill="#9a5a00" font-family="Inter,Arial">฿</text>' +
-      '<path d="M20 18 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2 z" fill="#ffd166"/>' +
-      '<path d="M104 28 l1.5 3.4 3.4 1.5 -3.4 1.5 -1.5 3.4 -1.5 -3.4 -3.4 -1.5 3.4 -1.5 z" fill="#ffd166" opacity=".8"/>' +
-      '</svg>';
+  /* ---------- original clay mascot / scenes / tool strips ---------- */
+  function mascotSvg() { return window.KRMascot ? KRMascot.svg(S().profile, { cls: 'mascot' }) : ''; }
+  function heroArt(key, cls) {
+    const scene = window.KRScenes ? KRScenes.svg(key) : '';
+    const m = window.KRMascot ? KRMascot.svg(S().profile, { cls: 'mascot' }) : '';
+    return '<div class="hero-art' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><div class="hero-scene">' + scene + '</div><div class="hero-mascot">' + m + '</div></div>';
+  }
+  function stripHtml(ids, opts) {
+    opts = opts || {};
+    const items = ids.map(id => {
+      const t = KRTools.LIST.find(x => x.id === id); if (!t) return '';
+      return '<button type="button" class="strip-tool" data-strip-tool="' + t.id + '"><span class="strip-ico">' + t.icon + '</span><span class="strip-name">' + esc(t.name) + '</span><span class="strip-sub" data-sum="' + t.id + '">' + esc(KRTools.summary(t.id)) + '</span></button>';
+    }).join('');
+    return '<div class="card plain tool-strip-card"><div class="card-title"><span>' + (opts.title || 'เครื่องมือช่วยคิด') + '</span>' + (opts.all ? '<button type="button" class="link-btn" data-goto="tools">ดูทั้งหมด ›</button>' : '') + '</div><div class="tool-strip">' + items + '</div></div>';
+  }
+  function refreshToolSummaries() {
+    document.querySelectorAll('[data-sum]').forEach(el => { el.textContent = KRTools.summary(el.dataset.sum); });
+  }
+  function openToolSheet(id) {
+    const tool = KRTools.LIST.find(t => t.id === id); if (!tool) return;
+    openSheet(tool.icon + ' ' + tool.name, '<div id="toolBody"><div class="empty">กำลังโหลด...</div></div>', body => {
+      KRTools.open(id, body.querySelector('#toolBody'));
+    }, () => { refreshToolSummaries(); });
+  }
+  function openWardrobe() {
+    const prof = () => S().profile;
+    openSheet('แต่งตัวมาสคอต',
+      '<div class="wardrobe"><div class="wardrobe-stage" id="wdStage"></div>' +
+      '<div class="field-label center">เลือกตัวละคร</div>' +
+      '<div class="seg" id="wdGender"><button type="button" data-gender="girl">ผู้หญิง</button><button type="button" data-gender="boy">ผู้ชาย</button></div>' +
+      '<div class="field-label mt12">ชุด (9 แบบ)</div><div class="outfit-grid" id="wdOutfits">' + KRMascot.OUTFITS.map(o => '<button type="button" class="outfit-opt" data-outfit="' + o.id + '"><span class="outfit-swatch sw-o-' + o.id + '"></span>' + o.name + '</button>').join('') + '</div>' +
+      '<div class="field-label mt12">ทรงผม</div><div class="hair-grid" id="wdHairs"></div>' +
+      '<div class="about-note">มาสคอตเป็นการ์ดประจำตัวในเครื่องนี้เท่านั้น — เปลี่ยนชุด/ทรงผมได้ตลอด</div></div>',
+      body => {
+        const paint = () => {
+          const pr = prof();
+          body.querySelector('#wdStage').innerHTML = KRMascot.svg(pr, { cls: 'mascot-lg' });
+          body.querySelectorAll('[data-gender]').forEach(b => b.classList.toggle('on', b.dataset.gender === pr.gender));
+          body.querySelectorAll('[data-outfit]').forEach(b => b.classList.toggle('on', b.dataset.outfit === pr.outfit));
+          const hairs = body.querySelector('#wdHairs');
+          hairs.innerHTML = KRMascot.HAIRS[pr.gender].map(([id, name]) => '<button type="button" class="hair-opt ' + (id === pr.hair ? 'on' : '') + '" data-hair="' + id + '">' + name + '</button>').join('');
+          hairs.querySelectorAll('[data-hair]').forEach(b => b.addEventListener('click', () => { S().profile.hair = b.dataset.hair; K.save(); paint(); render({ keepScroll: true }); }));
+        };
+        body.querySelectorAll('[data-gender]').forEach(b => b.addEventListener('click', () => {
+          const g = b.dataset.gender; if (prof().gender === g) return;
+          S().profile.gender = g; S().profile.hair = KRMascot.HAIRS[g][0][0]; K.save(); paint(); render({ keepScroll: true });
+        }));
+        body.querySelectorAll('[data-outfit]').forEach(b => b.addEventListener('click', () => { S().profile.outfit = b.dataset.outfit; K.save(); paint(); render({ keepScroll: true }); }));
+        paint();
+      });
+  }
+  function openThemeSheet() {
+    openSheet('ธีมหน้าตา',
+      '<div class="theme-grid" style="margin-top:2px">' + K.THEMES.map(t => '<button type="button" class="theme-opt ' + (S().theme === t ? 'on' : '') + '" data-theme-pick="' + t + '"><span class="theme-swatch sw-' + t + '">' + THEME_ICON[t] + '</span>' + THEME_NAMES[t] + '</button>').join('') + '</div>' +
+      '<div class="about-note">เลือกได้ 5 แบบ: คลาสสิกดินปั้น, กระจก, หรูหรา, เกม, สมุดโน้ต — เปลี่ยนได้ตลอดเวลา</div>',
+      body => {
+        body.querySelectorAll('[data-theme-pick]').forEach(btn => btn.addEventListener('click', () => {
+          S().theme = btn.dataset.themePick; K.save(); applyTheme();
+          body.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('on', b === btn));
+          render({ keepScroll: true }); toast('เปลี่ยนธีมเป็น ' + THEME_NAMES[S().theme] + ' แล้ว');
+        }));
+      });
   }
 
   /* ---------- settings ---------- */
@@ -146,7 +185,7 @@
       '<div class="card-title" style="margin-top:18px">แอป</div>' +
       '<button type="button" class="settings-link" id="btnInstall"><i>📲</i><span>ติดตั้งลงหน้าจอมือถือ<small>เปิดใช้แบบออฟไลน์ได้</small></span><span class="arrow">›</span></button>' +
       '<button type="button" class="settings-link" id="btnClear" style="color:var(--red)"><i>🗑️</i><span>ล้างข้อมูลทั้งหมด<small>ลบรายการ เป้าหมาย และการตั้งค่าในเครื่องนี้</small></span><span class="arrow">›</span></button>' +
-      '<div class="about-note">กระเป๋ารอดเวอร์ชัน 1.0 — ทำงานในเครื่องล้วน ไม่มีบัญชีผู้ใช้ ไม่ส่งข้อมูลออกไปที่ใด ตัวเลขในหน้าเครื่องมือเป็นการประมาณการเท่านั้น</div>',
+      '<div class="about-note">กระเป๋ารอดเวอร์ชัน 2.0 — ทำงานในเครื่องล้วน ไม่มีบัญชีผู้ใช้ ไม่ส่งข้อมูลออกไปที่ใด ตัวเลขในหน้าเครื่องมือเป็นการประมาณการเท่านั้น</div>',
       body => {
         body.querySelectorAll('[data-theme-pick]').forEach(btn => btn.addEventListener('click', () => {
           S().theme = btn.dataset.themePick; K.save(); applyTheme();
@@ -186,26 +225,33 @@
   function topbarHtml() {
     const s = S();
     const sub = s.name ? 'สวัสดี ' + esc(s.name) + ' 👋' : 'วางแผนเงินให้รอดทั้งเดือน';
-    return '<div class="topbar"><div class="brand"><div class="brand-logo">👛</div><div><div class="brand-name">กระเป๋ารอด</div><div class="brand-sub">' + sub + '</div></div></div>' +
-      '<button type="button" class="icon-btn" id="btnSettings" aria-label="ตั้งค่า">⚙️</button></div>';
+    const ico = n => window.KRMascot ? KRMascot.icon(n) : '';
+    return '<div class="topbar"><div class="brand"><div class="brand-logo">' + ico('purse') + '</div><div><div class="brand-name">กระเป๋ารอด</div><div class="brand-sub">' + sub + '</div></div></div>' +
+      '<div class="top-actions">' +
+      '<button type="button" class="icon-btn clay-btn" id="btnWardrobe" aria-label="แต่งตัวมาสคอต" title="แต่งตัวมาสคอต">' + ico('hanger') + '</button>' +
+      '<button type="button" class="icon-btn clay-btn" id="btnTheme" aria-label="เปลี่ยนธีม" title="เปลี่ยนธีม">' + ico('palette') + '</button>' +
+      '<button type="button" class="icon-btn clay-btn" id="btnSettings" aria-label="ตั้งค่า" title="ตั้งค่า">' + ico('gear') + '</button></div></div>';
   }
   function renderTabs() {
     const tabs = [
-      { id: 'month', icon: '🌤️', label: 'เดือนนี้' }, { id: 'ledger', icon: '🧾', label: 'บัญชี' },
-      { id: 'goals', icon: '🎯', label: 'เป้าหมาย' }, { id: 'tools', icon: '🧰', label: 'เครื่องมือ' }
+      { id: 'month', icon: 'purse', label: 'เดือนนี้' }, { id: 'dorm', icon: 'house', label: 'ค่าหอ' },
+      { id: 'grade', icon: 'grade', label: 'เกรด' }, { id: 'goals', icon: 'goal', label: 'อยากได้' }
     ];
-    $('tabs').innerHTML = tabs.map(t => '<button type="button" class="tab ' + (page === t.id ? 'active' : '') + '" data-tab="' + t.id + '" aria-label="' + t.label + '"><i>' + t.icon + '</i><span>' + t.label + '</span></button>').join('');
-    $('tabs').querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+    $('tabs').innerHTML = tabs.map(t => '<button type="button" class="tab ' + (page === t.id ? 'active' : '') + '" data-tab="' + t.id + '" aria-label="' + t.label + '"><i>' + (window.KRMascot ? KRMascot.icon(t.icon) : '') + '</i><span>' + t.label + '</span></button>').join('');
   }
-  function render() {
+  function render(opts) {
     const pg = $('pg'); if (!pg) return;
     document.body.setAttribute('data-page', page);
     const fn = KRPages[page] || KRPages.month;
     pg.innerHTML = topbarHtml() + fn();
+    const wb = $('btnWardrobe'); if (wb) wb.addEventListener('click', openWardrobe);
+    const tb = $('btnTheme'); if (tb) tb.addEventListener('click', openThemeSheet);
     const setBtn = $('btnSettings'); if (setBtn) setBtn.addEventListener('click', openSettings);
+    pg.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
+    pg.querySelectorAll('[data-strip-tool]').forEach(b => b.addEventListener('click', () => openToolSheet(b.dataset.stripTool)));
     renderTabs();
     if (window.KRPages && KRPages['on' + page]) KRPages['on' + page](pg);
-    window.scrollTo(0, 0);
+    if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
   }
   function go(p) {
     if (!PAGES.includes(p)) p = 'month';

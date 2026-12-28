@@ -119,14 +119,19 @@
       '</div>';
   }
   function renderMonth() {
-    return legacyBannerHtml() + '<div class="hero card">' +
-      '<div class="hero-top"><div class="grow"><div class="hero-label">เงินที่มีตอนนี้</div><div class="big-num"><span class="cur">฿</span>' + fmt(totals().balance) + '</div>' +
-      '<div class="big-sub">เงินตั้งต้น + รายรับ − รายจ่าย</div></div>' + KRUI.mascot() + '</div>' +
+    const t = totals(), mk = K.todayISO().slice(0, 7);
+    const mRows = S().tx.filter(x => x.date.slice(0, 7) === mk);
+    const mInc = mRows.filter(x => x.type === 'income').reduce((a, x) => a + x.amount, 0);
+    const mExp = mRows.filter(x => x.type === 'expense').reduce((a, x) => a + x.amount, 0);
+    return legacyBannerHtml() + '<div class="hero card page-hero">' +
+      '<div class="hero-top"><div class="grow"><div class="hero-label">เงินที่มีตอนนี้</div><div class="big-num"><span class="cur">฿</span>' + fmt(t.balance) + '</div>' +
+      '<div class="big-sub">เงินตั้งต้น + รายรับ − รายจ่าย</div></div>' + KRUI.heroArt('month') + '</div>' +
       '<button type="button" class="hero-edit mt8" id="heroEdit">✏️ แก้ไขเงินตั้งต้น / วันเงินเข้า</button>' +
       '<div id="verdictBox" class="verdict"></div>' +
       '<div class="meter"><div class="meter-fill" id="meterFill" style="width:0%"></div></div>' +
       '<div class="meter-labels"><span id="meterLeft"></span><span id="meterRight"></span></div>' +
       '</div>' +
+      '<button type="button" class="card plain strip-link" id="monthLedger" data-goto="ledger"><span class="sl-ico">🧾</span><span class="sl-main"><b>บัญชีรับจ่ายเดือนนี้</b><small>รับ +฿' + fmt(mInc) + ' • จ่าย −฿' + fmt(mExp) + ' • ' + mRows.length + ' รายการ</small></span><span class="sl-arrow">›</span></button>' +
       '<div class="card plain">' +
         '<div class="card-title"><span>งบใช้ต่อวัน <small id="budgetHint" style="display:block"></small></span><button type="button" class="btn sm ghost" id="budgetAuto">อัตโนมัติ</button></div>' +
         '<div class="slider-head"><span class="muted tiny">เลื่อนดูว่าจะรอดไหม</span><span class="slider-val" id="budgetVal">฿0</span></div>' +
@@ -137,7 +142,8 @@
       '<div class="card plain"><div class="card-title"><span>จดรายจ่ายเร็ว</span><button type="button" class="btn sm ghost" id="quickIncome">+ รายรับ</button></div>' +
         '<div class="quick-cats">' + K.CATS.expense.slice(0, 10).map(c => '<button type="button" class="qcat" data-qtype="expense" data-qcat="' + esc(c.name) + '" data-qicon="' + c.icon + '"><i>' + c.icon + '</i>' + esc(c.name) + '</button>').join('') + '</div>' +
       '</div>' +
-      '<div class="card plain"><div class="card-title"><span>ทางรอดของเดือนนี้</span><small>💡</small></div><ul class="tips" id="tipsBox"></ul></div>';
+      '<div class="card plain"><div class="card-title"><span>ทางรอดของเดือนนี้</span><small>💡</small></div><ul class="tips" id="tipsBox"></ul></div>' +
+      KRUI.strip(['sinc', 'sterm', 'tquit', 'tfam'], { title: 'เช็กก่อนสิ้นเดือน', all: true });
   }
   function mountMonth(root) {
     paintBudget(root);
@@ -276,7 +282,7 @@
           '<button type="button" class="tx-del" data-del="' + esc(t.id) + '" aria-label="ลบรายการ">✕</button></div>').join('') + '</div>';
       }).join('');
     }
-    return '<div class="page-title">บัญชีรับจ่าย</div><div class="page-sub mb8">จดทุกบาท รู้ทุกบาท</div>' +
+    return '<button type="button" class="back-chip" data-goto="month">‹ เดือนนี้</button><div class="page-title">บัญชีรับจ่าย</div><div class="page-sub mb8">จดทุกบาท รู้ทุกบาท</div>' +
       '<div class="month-nav"><button type="button" class="icon-btn" id="lmPrev" aria-label="เดือนก่อนหน้า">‹</button><b>' + monthLabel(mk) + '</b><button type="button" class="icon-btn" id="lmNext" aria-label="เดือนถัดไป">›</button></div>' +
       '<div class="summary3"><div class="sum-box inc"><span>รายรับ</span><b>+฿' + fmt(inc) + '</b></div><div class="sum-box exp"><span>รายจ่าย</span><b>−฿' + fmt(exp) + '</b></div><div class="sum-box"><span>คงเหลือเดือนนี้</span><b style="color:' + (inc - exp >= 0 ? 'var(--green)' : 'var(--red)') + '">฿' + fmt(inc - exp) + '</b></div></div>' +
       '<div class="row between mb8"><div class="chips">' + [['all', 'ทั้งหมด'], ['expense', 'รายจ่าย'], ['income', 'รายรับ']].map(([v, l]) => '<button type="button" class="chip ' + (ledgerFilter === v ? 'on' : '') + '" data-lf="' + v + '">' + l + '</button>').join('') + '</div>' +

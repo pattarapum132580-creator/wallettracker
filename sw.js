@@ -1,5 +1,5 @@
 /* กระเป๋ารอด — offline service worker */
-const CACHE = 'krapao-rod-2026-12-28.2';
+const CACHE = 'krapao-rod-2026-12-28.3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,8 +19,11 @@ const CORE_ASSETS = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './js/store.js',
+  './js/mascot.js',
+  './js/scenes.js',
   './js/tools.js',
   './js/pages.js',
+  './js/campus.js',
   './js/more.js',
   './js/shell.js'
 ];
