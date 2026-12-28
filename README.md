@@ -43,7 +43,14 @@ python -m http.server 8080
 แล้วเปิด `http://localhost:8080`
 
 ## Deploy (GitHub Pages)
-อัปโหลดทั้งโฟลเดอร์นี้เป็น repo ใหม่ หรือวางเป็นโฟลเดอร์ย่อยใน repo ที่มี Pages อยู่แล้ว ก็ใช้งานได้ทันที (ไม่ต้องมี build step)
+repo `wallettracker` วางแอปนี้ไว้ที่ root (`index.html`) และเก็บแอปกระเป๋าเงินเดิมไว้ที่ `legacy/` (เปิดได้ที่ `.../wallettracker/legacy/`)
+- แอปใหม่: `https://pattarapum132580-creator.github.io/wallettracker/`
+- แอปเดิมสำรอง: `https://pattarapum132580-creator.github.io/wallettracker/legacy/`
+
+### การดูแลข้อมูลเดิมของผู้ใช้
+- แอปใหม่เก็บข้อมูลแยกที่คีย์ `krapao-rod-v1` ไม่แตะคีย์ `wallet-*` และไม่แตะ IndexedDB `wallet-state-db-v2`
+- Service Worker ลบเฉพาะแคช `krapao-rod-*` รุ่นเก่า ไม่แตะ `wallet-cache-*`
+- ถ้าเบราว์เซอร์นั้นเคยใช้แอปเดิม แอปใหม่จะขึ้นป้ายชวน “นำเข้าข้อมูลเดิม” ที่หน้าแรก (อ่านอย่างเดียว) และมีปุ่มนำเข้าในหน้าตั้งค่าด้วย
 
 ## กติกาการแก้ไขในอนาคต
 - แก้ `index.html` หรือไฟล์ static ใดๆ แล้ว **ต้อง bump `CACHE` ใน `sw.js`** (เช่น `krapao-rod-2026-12-28.2`)
