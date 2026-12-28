@@ -1,0 +1,23 @@
+{
+  "name": "กระเป๋ารอด — เดือนนี้เงินจะรอดไหม",
+  "short_name": "กระเป๋ารอด",
+  "description": "วางแผนเงินให้รอดทั้งเดือน จดรายรับรายจ่าย ตั้งเป้าหมายที่อยากได้ และเครื่องมือคำนวณค่าหอ เกรด ผ่อนของ ภาษี ในเครื่องเดียว ใช้งานออฟไลน์ได้",
+  "lang": "th",
+  "dir": "ltr",
+  "start_url": "./index.html#month",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#fff3da",
+  "background_color": "#fff3da",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "จดรายการ", "short_name": "บัญชี", "url": "./index.html#ledger", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "เป้าหมายที่อยากได้", "short_name": "เป้าหมาย", "url": "./index.html#goals", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
